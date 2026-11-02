@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
+import com.personal.financez.ui.components.clearFocusOnTap
 import com.personal.financez.ui.navigation.AppNavHost
 import com.personal.financez.ui.theme.FinanceZTheme
 
@@ -23,7 +24,9 @@ class MainActivity : ComponentActivity() {
         setContent {
             FinanceZTheme {
                 Surface(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clearFocusOnTap(),
                     color = MaterialTheme.colorScheme.background
                 ) {
                     val app = application as FinanceZApplication
