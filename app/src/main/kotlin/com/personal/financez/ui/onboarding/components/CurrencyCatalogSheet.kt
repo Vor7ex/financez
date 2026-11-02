@@ -28,6 +28,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
 import com.personal.financez.ui.components.TextField
+import com.personal.financez.ui.components.clearFocusOnTap
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -85,6 +86,7 @@ fun CurrencyCatalogSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .fillMaxHeight(0.90f)
+                .clearFocusOnTap()
                 .drawWithContent {
                     drawContent()
                     val strokeWidth = 1.dp.toPx()
