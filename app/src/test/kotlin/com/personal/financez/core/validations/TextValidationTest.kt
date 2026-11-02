@@ -22,4 +22,17 @@ class TextValidationTest {
         assertTrue(validResult.isValid)
         assertNull(validResult.errorMessage)
     }
+
+    @Test
+    fun text_max_length_validation_fails_when_exceeded() {
+        val longText = "a".repeat(51)
+        val exceededResult = TextValidators.maxLength(longText, maxLength = 50, fieldName = "El nombre")
+        assertFalse(exceededResult.isValid)
+        assertEquals("El nombre no puede superar los 50 caracteres", exceededResult.errorMessage)
+
+        val boundaryText = "a".repeat(50)
+        val validResult = TextValidators.maxLength(boundaryText, maxLength = 50, fieldName = "El nombre")
+        assertTrue(validResult.isValid)
+        assertNull(validResult.errorMessage)
+    }
 }
