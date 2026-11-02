@@ -1,4 +1,4 @@
-package com.personal.financez.ui.onboarding.components
+package com.personal.financez.ui.components
 
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -80,32 +80,12 @@ fun CurrencyItem(
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            modifier = Modifier
-                .width(84.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(colors.background)
-                .border(
-                    width = 0.5.dp,
-                    color = if (isSelected) colors.primary.copy(alpha = 0.4f) else colors.outline.copy(alpha = 0.25f),
-                    shape = RoundedCornerShape(8.dp)
-                )
-                .padding(vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center
-        ) {
-            Text(
-                text = currency.flagEmoji,
-                fontSize = 20.sp
-            )
-            Spacer(modifier = Modifier.width(6.dp))
-            Text(
-                text = currency.code,
-                style = typography.labelMedium,
-                maxLines = 1,
-                color = if (isSelected) colors.primary else colors.onSurface
-            )
-        }
+        CurrencyCodeFlag(
+            currencyCode = currency.code,
+            flagEmoji = currency.flagEmoji,
+            isSelected = isSelected,
+            modifier = Modifier.width(84.dp)
+        )
 
         Spacer(modifier = Modifier.width(14.dp))
 

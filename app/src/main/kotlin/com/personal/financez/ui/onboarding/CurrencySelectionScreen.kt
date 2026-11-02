@@ -48,7 +48,7 @@ import com.personal.financez.core.utils.CurrencyLoader
 import com.personal.financez.ui.components.BottomConfirmationBar
 import com.personal.financez.ui.components.FinanceZLogo
 import com.personal.financez.ui.onboarding.components.BrandHeader
-import com.personal.financez.ui.onboarding.components.CurrencyCatalogSheet
+import com.personal.financez.ui.components.CurrencyCatalogSheet
 import com.personal.financez.ui.onboarding.components.QuickSelectionSection
 import com.personal.financez.ui.onboarding.components.SearchTriggerField
 import com.personal.financez.ui.onboarding.components.SelectedCurrencyCard

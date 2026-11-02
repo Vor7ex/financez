@@ -1,4 +1,4 @@
-package com.personal.financez.ui.onboarding.components
+package com.personal.financez.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -47,6 +47,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.material3.rememberModalBottomSheetState
 import com.personal.financez.core.utils.Currency
 import com.personal.financez.core.utils.CurrencyLoader
 
@@ -59,7 +60,7 @@ fun CurrencyCatalogSheet(
     selectedCurrencyCode: String,
     onDismiss: () -> Unit,
     onSelectCurrency: (Currency) -> Unit,
-    sheetState: SheetState
+    sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 ) {
     val context = LocalContext.current
     val colors = MaterialTheme.colorScheme

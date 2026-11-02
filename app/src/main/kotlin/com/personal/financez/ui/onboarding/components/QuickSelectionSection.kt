@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.personal.financez.core.utils.Currency
+import com.personal.financez.ui.components.CurrencyItem
 
 /**
  * Sección de selección rápida con divisas frecuentes y la moneda secundaria seleccionada si aplica.
