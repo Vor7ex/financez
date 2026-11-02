@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
@@ -44,7 +45,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.personal.financez.core.utils.Currency
-import com.personal.financez.ui.components.tactilePress
 
 /**
  * Item táctil individual para listas de divisas con micro-interacción de pulsación previa (hover/press).
@@ -73,10 +73,10 @@ fun TactileCurrencyItem(
         modifier = modifier
             .fillMaxWidth()
             .height(64.dp)
-            .tactilePress(targetScale = 0.98f, onClick = onSelect)
             .clip(RoundedCornerShape(14.dp))
             .background(containerColor)
             .border(borderWidth, borderColor, RoundedCornerShape(14.dp))
+            .clickable(onClick = onSelect)
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

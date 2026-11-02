@@ -31,7 +31,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.personal.financez.ui.components.tactilePress
 
 /**
  * Tarjeta de botón para "Nueva cuenta" que se posiciona en el primer espacio de la cuadrícula.
@@ -50,7 +49,6 @@ fun NewAccountPlaceholderCard(
         modifier = modifier
             .fillMaxWidth()
             .height(115.dp)
-            .tactilePress(targetScale = 0.95f)
             .clip(RoundedCornerShape(14.dp))
             .clickable(onClick = onClick)
             .dashedBorder(

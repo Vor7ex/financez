@@ -1,6 +1,7 @@
 package com.personal.financez.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,9 +35,9 @@ fun ConfirmButton(
         modifier = modifier
             .fillMaxWidth()
             .height(64.dp)
-            .tactilePress(targetScale = 0.97f, onClick = onClick)
             .clip(RoundedCornerShape(14.dp))
-            .background(colors.primary),
+            .background(colors.primary)
+            .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Text(
