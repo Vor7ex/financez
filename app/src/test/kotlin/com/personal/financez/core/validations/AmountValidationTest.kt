@@ -29,4 +29,27 @@ class AmountValidationTest {
         assertTrue(formattedResult.isValid)
         assertEquals(1050L, formattedResult.cents)
     }
+
+    @Test
+    fun amount_validation_rejects_negative_invalid_format_or_overflow_amounts() {
+        val negativeResult = AmountValidators.validateAndParseToCents("-500", allowNegative = false, fieldName = "El saldo")
+        org.junit.Assert.assertFalse(negativeResult.isValid)
+        assertEquals("El saldo no puede ser negativo", negativeResult.errorMessage)
+
+        val invalidCharsResult = AmountValidators.validateAndParseToCents("12a50", fieldName = "El saldo")
+        org.junit.Assert.assertFalse(invalidCharsResult.isValid)
+        assertEquals("El saldo debe contener solo números", invalidCharsResult.errorMessage)
+
+        val multipleDotsResult = AmountValidators.validateAndParseToCents("12.50.00", fieldName = "El saldo")
+        org.junit.Assert.assertFalse(multipleDotsResult.isValid)
+        assertEquals("El saldo tiene un formato inválido", multipleDotsResult.errorMessage)
+
+        val tooManyDecimalsResult = AmountValidators.validateAndParseToCents("10.555", fieldName = "El saldo")
+        org.junit.Assert.assertFalse(tooManyDecimalsResult.isValid)
+        assertEquals("El saldo no puede tener más de 2 decimales", tooManyDecimalsResult.errorMessage)
+
+        val overflowResult = AmountValidators.validateAndParseToCents("999999999999999999999999", fieldName = "El saldo")
+        org.junit.Assert.assertFalse(overflowResult.isValid)
+        assertEquals("El saldo excede el límite permitido", overflowResult.errorMessage)
+    }
 }
