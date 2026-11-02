@@ -51,37 +51,34 @@ Aplicación nativa Android de contabilidad y trazabilidad patrimonial personal. 
 
 | Capa | Tecnología | Justificación Técnica |
 | :--- | :--- | :--- |
-| **Lenguaje** | Kotlin 2.1+ | Tipado fuerte, `value classes` para seguridad de divisas y corrutinas nativas. |
-| **UI** | Jetpack Compose (M3) | UI 100% declarativa, Dark Mode nativo, soporte de números tabulares (`tnum`). |
-| **Persistencia** | **SQLDelight 2.x** | SQL-first con validación en compilación, Vistas SQL reactivas y transacciones ACID. |
-| **Inyección (DI)** | **Koin 4.x** | DSL puro en Kotlin sin penalización de compilación en KSP/KAPT. |
-| **Fechas y Tiempo** | `kotlinx-datetime` | Manejo exacto de cortes y cierres mensuales en zona horaria local. |
-| **Navegación** | Navigation Compose | Rutas fuertemente tipadas con `kotlinx-serialization`. |
-| **Testing** | JUnit 5 + Turbine | Ejecución sub-segundo para motores financieros y flujos de estado MVI. |
+| **Lenguaje** | Kotlin 2.0.21 / JDK 23 | Tipado fuerte, corrutinas nativas y Android SDK 35 (minSdk 26). |
+| **UI** | Jetpack Compose + Material 3 (BOM 2024.10.01) | UI 100% declarativa, tokens de color/tipografía semánticos (Creato Display). |
+| **Persistencia** | Room 2.6.1 + DataStore Preferences 1.1.1 | Local-first en SQLite nativo con DAOs reactivos (`Flow`) y almacenamiento de preferencias offline. |
+| **Inyección (DI)** | Inyección Manual (`AppContainer`) | Contenedor inmutable y liviano sin librerías pesadas ni overhead de compilación. |
+| **Navegación** | Navigation Compose | Orquestación modular y desacoplada vía interfaces `FeatureNavGraph`. |
+| **Testing** | JUnit 4 + Kotlin Coroutines Test | Tests unitarios rápidos sin emulador para repositorios, validaciones puras y ViewModels. |
 
 ---
 
-## 4. Arquitectura del Sistema (CQRS-Lite + MVI)
+## 4. Arquitectura del Sistema
 
-El proyecto evita la sobreingeniería de Clean Architecture tradicional (sin interfaces redundantes ni UseCases pasamanos) utilizando una estructura pragmática en un solo módulo `:app`:
+El proyecto sigue una arquitectura modularizada por features bajo el principio de Abierto/Cerrado (OCP), evitando dependencias circulares y código innecesario:
 
 ```text
-app/src/main/
-├── sqldelight/com/personal/financez/db/
-│   ├── Schema.sq                  # Tablas DDL, Índices y Triggers de integridad
-│   ├── FinancezQueries.sq           # Consultas transaccionales y escrituras ACID
-│   └── DashboardViews.sq          # Vistas SQL para balances y flujo mensual
-└── kotlin/com/personal/financez/
-    ├── core/
-    │   ├── model/                 # Value classes (MinorUnits, Currency, RateBp)
-    │   ├── engine/                # Motores puros: YieldEngine, GmfEngine, CreditCardEngine
-    │   ├── export/                # Generador determinista de archivos CSV/Excel
-    │   └── designsystem/          # Tokens visuales, tipografía tabular y teclado numérico
-    ├── data/
-    │   └── FinancezRepository.kt    # Orquestador único de transacciones SQLDelight
-    └── feature/
-        ├── dashboard/             # UI + ViewModel (MVI) de Patrimonio y Flujo Mensual
-        ├── accounts/              # Gestión de cuentas, cajitas y reconciliación
-        ├── creditcards/           # Control de cupos, planes de cuotas y pagos al corte
-        └── transaction/           # BottomSheet con teclado propio para registro rápido
+app/src/main/kotlin/com/personal/financez/
+├── AppContainer.kt                   # Inyección manual inmutable (Context, Database, Preferences)
+├── FinanceZApplication.kt           # Inicializador de la aplicación
+├── MainActivity.kt                  # Host pasivo (~20 líneas) con clearFocusOnTap global
+├── core/
+│   ├── utils/                       # Utilidades puras (CurrencyCatalog, CurrencyFormatter, TextUtils)
+│   └── validations/                 # Validadores puros (AmountValidators, PercentageValidators, TextValidators)
+├── data/
+│   ├── local/                       # Room: Entities, DAOs y FinanceZDatabase
+│   └── repository/                  # Repositorios (AccountRepository, UserPreferencesRepository)
+└── ui/
+    ├── components/                  # Componentes compartidos globales (CurrencyCatalogSheet, CurrencyCodeFlag, CurrencyItem, PillSelector, TextField, TopBar)
+    ├── navigation/                  # FeatureNavGraph y AppNavHost (orquestador de rutas)
+    ├── onboarding/                  # Feature de bienvenida y selección de divisa base
+    ├── dashboard/                   # Feature de resumen patrimonial y tarjetas de cuentas
+    └── account/                     # Feature de creación y gestión de cuentas
 ```

@@ -26,9 +26,13 @@ FinanceZ es una aplicación móvil Android nativa para trazabilidad financiera p
 - Persistencia exclusiva en `data/local/` (`Entities.kt`, `Daos.kt`, `FinanceZDatabase.kt`).
 - Catálogo estático de divisas en `core/utils/CurrencyCatalog.kt`.
 - Repositorios en `data/repository/`: median entre `data/local`/DataStore y los ViewModels.
+- Validaciones puras en `core/validations/`: texto, montos y porcentajes sin dependencias de UI ni Android framework.
 - Utilidades puras (texto, matemáticas, divisas) en `core/utils/`. Cero dependencias de UI.
 - Dinero en enteros (`Long` en centavos). Formato visual vía `Long.formatMoney()`.
+- Inputs numéricos: el estado (`ViewModel`) almacena el texto crudo del usuario; el formateo visual (puntos de miles, coma decimal) se delega estrictamente a `VisualTransformation` en Compose (`ThousandSeparatorVisualTransformation`) para evitar desfasajes en el cursor.
 - UI: Solo colores de `MaterialTheme.colorScheme` y tipografía de `MaterialTheme.typography` (Creato Display). Cero constantes directas.
+- Micro-interacciones e interactividad: Material 3 estándar (ripples, tonal elevation) y deselección/limpieza de foco global al tocar fuera (`clearFocusOnTap()`). Sin animaciones táctiles elásticas custom (`tactileScale`).
+- Componentes compartidos globales en `ui/components/` (`CurrencyCatalogSheet`, `CurrencyCodeFlag`, `CurrencyItem`, `PillSelector`, `TextField`, `TopBar`). Componentes locales de feature en su respectivo `ui/<feature>/components/`.
 - Modularidad: Pantallas descompuestas en `components/`.
 
 ## 5. Arquitectura de Features (OCP)
