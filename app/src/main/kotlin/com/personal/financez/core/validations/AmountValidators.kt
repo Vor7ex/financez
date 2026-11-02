@@ -8,6 +8,10 @@ data class AmountValidationResult(
 
 object AmountValidators {
 
+    /**
+     * Valida y convierte la entrada cruda del usuario a centavos (Long).
+     * El usuario ingresa dígitos puros y opcionalmente un único separador decimal ('.' o ',').
+     */
     fun validateAndParseToCents(
         input: String,
         allowNegative: Boolean = false,
@@ -54,5 +58,43 @@ object AmountValidators {
         val finalCents = if (isNegative) -totalCents else totalCents
 
         return AmountValidationResult(isValid = true, cents = finalCents)
+    }
+
+    /**
+     * Formatea el texto crudo del usuario para visualización estética agregando separadores de miles ('.')
+     * en la parte entera, preservando intacto el separador decimal y los decimales del usuario.
+     */
+    fun formatWithThousandSeparators(rawInput: String): String {
+        val clean = rawInput.trim().replace("$", "").replace(" ", "")
+        if (clean.isEmpty()) return ""
+
+        val isNegative = clean.startsWith("-")
+        val unsigned = if (isNegative) clean.substring(1) else clean
+
+        val decimalSeparatorIndex = unsigned.indexOfAny(charArrayOf('.', ','))
+        val integerPart: String
+        val decimalSuffix: String
+
+        if (decimalSeparatorIndex != -1) {
+            integerPart = unsigned.substring(0, decimalSeparatorIndex)
+            val sep = unsigned[decimalSeparatorIndex]
+            val decimals = unsigned.substring(decimalSeparatorIndex + 1)
+            decimalSuffix = "$sep$decimals"
+        } else {
+            integerPart = unsigned
+            decimalSuffix = ""
+        }
+
+        val integerDigits = integerPart.filter { it.isDigit() }
+        val formattedInteger = if (integerDigits.isNotEmpty()) {
+            val reversed = integerDigits.reversed()
+            val chunked = reversed.chunked(3).joinToString(".")
+            chunked.reversed()
+        } else {
+            if (decimalSeparatorIndex != -1) "0" else ""
+        }
+
+        val sign = if (isNegative) "-" else ""
+        return "$sign$formattedInteger$decimalSuffix"
     }
 }
