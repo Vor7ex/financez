@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -14,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.personal.financez.data.local.AccountType
+import com.personal.financez.ui.account.components.BigAmountInput
 import com.personal.financez.ui.account.components.FormItem
 import com.personal.financez.ui.components.PillSelector
 import com.personal.financez.ui.components.TextField
@@ -24,10 +27,12 @@ fun CreateAccountScreen(
     state: CreateAccountUiState,
     onNameChange: (String) -> Unit,
     onTypeChange: (AccountType) -> Unit,
+    onBalanceChange: (String) -> Unit,
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
+    val scrollState = rememberScrollState()
 
     Column(
         modifier = modifier
@@ -44,10 +49,12 @@ fun CreateAccountScreen(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .weight(1f)
+                .verticalScroll(scrollState)
                 .padding(horizontal = 20.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // 1. Elemento: Nombre de la cuenta
+            // 1. Nombre de la cuenta
             FormItem(title = "Nombre de la cuenta") {
                 TextField(
                     value = state.name,
@@ -59,7 +66,7 @@ fun CreateAccountScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // 2. Elemento: Tipo de cuenta
+            // 2. Tipo de cuenta
             FormItem(title = "Tipo de cuenta") {
                 val accountTypes = remember {
                     listOf(
@@ -74,6 +81,17 @@ fun CreateAccountScreen(
                     selectedIndex = selectedTypeIndex,
                     onSelect = { (type, _) -> onTypeChange(type) },
                     labelProvider = { (_, label) -> label }
+                )
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            // 3. Saldo inicial (Componente local con número grande sobre línea)
+            FormItem(title = "Saldo inicial (${state.currency})") {
+                BigAmountInput(
+                    value = state.balanceInput,
+                    onValueChange = onBalanceChange,
+                    errorMessage = state.balanceError
                 )
             }
         }

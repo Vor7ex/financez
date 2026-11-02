@@ -42,6 +42,7 @@ class CreateAccountNavGraph : FeatureNavGraph {
                 state = state,
                 onNameChange = viewModel::updateName,
                 onTypeChange = viewModel::updateType,
+                onBalanceChange = viewModel::updateBalance,
                 onNavigateBack = { navController.popBackStack() }
             )
         }

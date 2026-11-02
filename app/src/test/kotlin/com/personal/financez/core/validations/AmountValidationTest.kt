@@ -1,7 +1,7 @@
 package com.personal.financez.core.validations
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -33,23 +33,35 @@ class AmountValidationTest {
     @Test
     fun amount_validation_rejects_negative_invalid_format_or_overflow_amounts() {
         val negativeResult = AmountValidators.validateAndParseToCents("-500", allowNegative = false, fieldName = "El saldo")
-        org.junit.Assert.assertFalse(negativeResult.isValid)
+        assertFalse(negativeResult.isValid)
         assertEquals("El saldo no puede ser negativo", negativeResult.errorMessage)
 
         val invalidCharsResult = AmountValidators.validateAndParseToCents("12a50", fieldName = "El saldo")
-        org.junit.Assert.assertFalse(invalidCharsResult.isValid)
+        assertFalse(invalidCharsResult.isValid)
         assertEquals("El saldo debe contener solo números", invalidCharsResult.errorMessage)
 
         val multipleDotsResult = AmountValidators.validateAndParseToCents("12.50.00", fieldName = "El saldo")
-        org.junit.Assert.assertFalse(multipleDotsResult.isValid)
+        assertFalse(multipleDotsResult.isValid)
         assertEquals("El saldo tiene un formato inválido", multipleDotsResult.errorMessage)
 
         val tooManyDecimalsResult = AmountValidators.validateAndParseToCents("10.555", fieldName = "El saldo")
-        org.junit.Assert.assertFalse(tooManyDecimalsResult.isValid)
+        assertFalse(tooManyDecimalsResult.isValid)
         assertEquals("El saldo no puede tener más de 2 decimales", tooManyDecimalsResult.errorMessage)
 
         val overflowResult = AmountValidators.validateAndParseToCents("999999999999999999999999", fieldName = "El saldo")
-        org.junit.Assert.assertFalse(overflowResult.isValid)
+        assertFalse(overflowResult.isValid)
         assertEquals("El saldo excede el límite permitido", overflowResult.errorMessage)
+    }
+
+    @Test
+    fun format_input_with_thousand_separators_formats_digits_and_preserves_decimals() {
+        assertEquals("", AmountValidators.formatWithThousandSeparators(""))
+        assertEquals("0", AmountValidators.formatWithThousandSeparators("0"))
+        assertEquals("400", AmountValidators.formatWithThousandSeparators("400"))
+        assertEquals("4.000", AmountValidators.formatWithThousandSeparators("4000"))
+        assertEquals("40.000", AmountValidators.formatWithThousandSeparators("40000"))
+        assertEquals("1.500.000", AmountValidators.formatWithThousandSeparators("1500000"))
+        assertEquals("1.250,5", AmountValidators.formatWithThousandSeparators("1250,5"))
+        assertEquals("1.250.50", AmountValidators.formatWithThousandSeparators("1250.50"))
     }
 }

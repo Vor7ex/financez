@@ -5,7 +5,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -31,6 +30,7 @@ import androidx.compose.ui.unit.dp
  * Campo monetario local para la creación de cuenta:
  * Muestra el número en tipografía grande display/headline, centrado,
  * sobre una línea inferior sobria sin rellenos ni bordes pesados.
+ * Usa ThousandSeparatorVisualTransformation para separar miles en UI sin alterar el texto crudo.
  */
 @Composable
 fun BigAmountInput(
@@ -45,6 +45,7 @@ fun BigAmountInput(
     val typography = MaterialTheme.typography
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
+    val visualTransformation = remember { ThousandSeparatorVisualTransformation() }
 
     val lineColor by animateColorAsState(
         targetValue = when {
@@ -75,6 +76,7 @@ fun BigAmountInput(
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             keyboardActions = keyboardActions,
             interactionSource = interactionSource,
+            visualTransformation = visualTransformation,
             decorationBox = { innerTextField ->
                 Box(
                     modifier = Modifier.fillMaxWidth(),
@@ -82,7 +84,7 @@ fun BigAmountInput(
                 ) {
                     if (value.isEmpty()) {
                         Text(
-                            text = "$currencySymbol 0",
+                            text = "0",
                             style = typography.headlineMedium.copy(
                                 fontWeight = FontWeight.Bold,
                                 color = colors.onSurfaceVariant.copy(alpha = 0.45f),

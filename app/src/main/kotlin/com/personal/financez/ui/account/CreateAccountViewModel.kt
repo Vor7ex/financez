@@ -79,7 +79,17 @@ class CreateAccountViewModel(
     }
 
     fun updateBalance(balance: String) {
-        _uiState.update { it.copy(balanceInput = balance, balanceError = null) }
+        val validation = AmountValidators.validateAndParseToCents(
+            input = balance,
+            allowNegative = false,
+            fieldName = "El saldo inicial"
+        )
+        _uiState.update {
+            it.copy(
+                balanceInput = balance,
+                balanceError = if (validation.isValid) null else validation.errorMessage
+            )
+        }
     }
 
     fun updateCurrency(currency: String) {
