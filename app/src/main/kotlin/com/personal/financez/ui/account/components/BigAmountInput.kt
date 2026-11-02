@@ -82,7 +82,7 @@ fun BigAmountInput(
                     modifier = Modifier.fillMaxWidth(),
                     contentAlignment = Alignment.Center
                 ) {
-                    if (value.isEmpty()) {
+                    if (value.isEmpty() && !isFocused) {
                         Text(
                             text = "0",
                             style = typography.headlineMedium.copy(
