@@ -17,4 +17,12 @@ object TextValidators {
             ValidationResult.Valid
         }
     }
+
+    fun maxLength(value: String, maxLength: Int, fieldName: String): ValidationResult {
+        return if (value.length > maxLength) {
+            ValidationResult.Invalid("$fieldName no puede superar los $maxLength caracteres")
+        } else {
+            ValidationResult.Valid
+        }
+    }
 }
