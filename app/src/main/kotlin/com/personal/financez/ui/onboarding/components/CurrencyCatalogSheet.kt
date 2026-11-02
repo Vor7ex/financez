@@ -206,7 +206,7 @@ fun CurrencyCatalogSheet(
                     items(filteredCurrencies, key = { it.code }) { currency ->
                         val isSelected = currency.code == selectedCurrencyCode
 
-                        TactileCurrencyItem(
+                        CurrencyItem(
                             currency = currency,
                             isSelected = isSelected,
                             onSelect = { onSelectCurrency(currency) }

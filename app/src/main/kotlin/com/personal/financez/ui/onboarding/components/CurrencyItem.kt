@@ -50,7 +50,7 @@ import com.personal.financez.core.utils.Currency
  * Item táctil individual para listas de divisas con micro-interacción de pulsación previa (hover/press).
  */
 @Composable
-fun TactileCurrencyItem(
+fun CurrencyItem(
     currency: Currency,
     isSelected: Boolean,
     onSelect: () -> Unit,

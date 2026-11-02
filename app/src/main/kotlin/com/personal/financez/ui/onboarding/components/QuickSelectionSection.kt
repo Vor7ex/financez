@@ -25,7 +25,7 @@ fun QuickSelectionSection(
         currencies.forEach { currency ->
             val isSelected = currency.code == selectedCode
 
-            TactileCurrencyItem(
+            CurrencyItem(
                 currency = currency,
                 isSelected = isSelected,
                 onSelect = { onSelectCurrency(currency) }
