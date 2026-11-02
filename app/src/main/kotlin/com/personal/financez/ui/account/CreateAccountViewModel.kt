@@ -2,10 +2,13 @@ package com.personal.financez.ui.account
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.personal.financez.data.repository.AccountRepository
+import com.personal.financez.core.validations.AmountValidators
+import com.personal.financez.core.validations.PercentageValidators
+import com.personal.financez.core.validations.TextValidators
 import com.personal.financez.data.local.AccountEntity
 import com.personal.financez.data.local.AccountType
 import com.personal.financez.data.local.FinancialInstitutionEntity
+import com.personal.financez.data.repository.AccountRepository
 import com.personal.financez.data.repository.UserPreferencesRepository
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,6 +30,8 @@ data class CreateAccountUiState(
     val annualEffectiveRateInput: String = "",
     val isGmfExempt: Boolean = false,
     val nameError: String? = null,
+    val balanceError: String? = null,
+    val rateError: String? = null,
     val institutionError: String? = null,
     val isSubmitting: Boolean = false
 )
@@ -74,7 +79,7 @@ class CreateAccountViewModel(
     }
 
     fun updateBalance(balance: String) {
-        _uiState.update { it.copy(balanceInput = balance) }
+        _uiState.update { it.copy(balanceInput = balance, balanceError = null) }
     }
 
     fun updateCurrency(currency: String) {
@@ -82,7 +87,7 @@ class CreateAccountViewModel(
     }
 
     fun updateAnnualEffectiveRate(rate: String) {
-        _uiState.update { it.copy(annualEffectiveRateInput = rate) }
+        _uiState.update { it.copy(annualEffectiveRateInput = rate, rateError = null) }
     }
 
     fun setGmfExempt(isExempt: Boolean) {
@@ -93,8 +98,39 @@ class CreateAccountViewModel(
         val currentState = _uiState.value
 
         var hasError = false
-        if (currentState.name.isBlank()) {
-            _uiState.update { it.copy(nameError = "El nombre de la cuenta es obligatorio") }
+
+        val nameBlankResult = TextValidators.notBlank(currentState.name, fieldName = "El nombre de la cuenta")
+        val nameLengthResult = TextValidators.maxLength(currentState.name.trim(), maxLength = 50, fieldName = "El nombre de la cuenta")
+
+        val nameErrorMessage = when {
+            !nameBlankResult.isValid -> nameBlankResult.errorMessage
+            !nameLengthResult.isValid -> nameLengthResult.errorMessage
+            else -> null
+        }
+
+        if (nameErrorMessage != null) {
+            _uiState.update { it.copy(nameError = nameErrorMessage) }
+            hasError = true
+        }
+
+        val amountResult = AmountValidators.validateAndParseToCents(
+            input = currentState.balanceInput,
+            allowNegative = false,
+            fieldName = "El saldo inicial"
+        )
+        if (!amountResult.isValid) {
+            _uiState.update { it.copy(balanceError = amountResult.errorMessage) }
+            hasError = true
+        }
+
+        val percentageResult = PercentageValidators.validateAndParse(
+            input = currentState.annualEffectiveRateInput,
+            min = 0.0,
+            max = 100.0,
+            fieldName = "El rendimiento anual"
+        )
+        if (!percentageResult.isValid) {
+            _uiState.update { it.copy(rateError = percentageResult.errorMessage) }
             hasError = true
         }
 
@@ -102,12 +138,8 @@ class CreateAccountViewModel(
 
         _uiState.update { it.copy(isSubmitting = true) }
 
-        val balanceInCents = parseAmountToCents(currentState.balanceInput)
-        val rate = currentState.annualEffectiveRateInput
-            .trim()
-            .replace("%", "")
-            .replace(",", ".")
-            .toDoubleOrNull()
+        val balanceInCents = amountResult.cents ?: 0L
+        val rate = percentageResult.rate
 
         val entity = AccountEntity(
             name = currentState.name.trim(),
@@ -123,18 +155,5 @@ class CreateAccountViewModel(
         _dismissEvent.emit(Unit)
         _uiState.update { it.copy(isSubmitting = false) }
         return true
-    }
-
-    private fun parseAmountToCents(input: String): Long {
-        val clean = input.trim().replace("$", "").replace(" ", "")
-        if (clean.isBlank()) return 0L
-        val normalized = clean.replace(",", ".")
-        val parts = normalized.split(".")
-        val integerPart = parts[0].filter { it.isDigit() }.ifBlank { "0" }.toLongOrNull() ?: 0L
-        val decimalPart = if (parts.size > 1) {
-            val decimals = parts[1].filter { it.isDigit() }.padEnd(2, '0').take(2)
-            decimals.toLongOrNull() ?: 0L
-        } else 0L
-        return integerPart * 100L + decimalPart
     }
 }
