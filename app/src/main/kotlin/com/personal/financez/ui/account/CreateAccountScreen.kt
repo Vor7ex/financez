@@ -2,37 +2,48 @@ package com.personal.financez.ui.account
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.personal.financez.data.local.AccountType
 import com.personal.financez.ui.account.components.BigAmountInput
 import com.personal.financez.ui.account.components.FormItem
+import com.personal.financez.ui.components.CurrencyCatalogSheet
+import com.personal.financez.ui.components.CurrencyCodeFlag
 import com.personal.financez.ui.components.PillSelector
 import com.personal.financez.ui.components.TextField
 import com.personal.financez.ui.components.TopBar
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CreateAccountScreen(
     state: CreateAccountUiState,
     onNameChange: (String) -> Unit,
     onTypeChange: (AccountType) -> Unit,
     onBalanceChange: (String) -> Unit,
+    onCurrencyChange: (String) -> Unit,
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
     val scrollState = rememberScrollState()
+    var isCurrencySheetVisible by remember { mutableStateOf(false) }
 
     Column(
         modifier = modifier
@@ -86,8 +97,17 @@ fun CreateAccountScreen(
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            // 3. Saldo inicial (Componente local con número grande sobre línea)
-            FormItem(title = "Saldo inicial (${state.currency})") {
+            // 3. Saldo inicial
+            FormItem(
+                title = "Saldo inicial",
+                headerTrailing = {
+                    Spacer(modifier = Modifier.width(8.dp))
+                    CurrencyCodeFlag(
+                        currencyCode = state.currency,
+                        onClick = { isCurrencySheetVisible = true }
+                    )
+                }
+            ) {
                 BigAmountInput(
                     value = state.balanceInput,
                     onValueChange = onBalanceChange,
@@ -95,5 +115,16 @@ fun CreateAccountScreen(
                 )
             }
         }
+    }
+
+    if (isCurrencySheetVisible) {
+        CurrencyCatalogSheet(
+            selectedCurrencyCode = state.currency,
+            onSelectCurrency = { currency ->
+                onCurrencyChange(currency.code)
+                isCurrencySheetVisible = false
+            },
+            onDismiss = { isCurrencySheetVisible = false }
+        )
     }
 }
