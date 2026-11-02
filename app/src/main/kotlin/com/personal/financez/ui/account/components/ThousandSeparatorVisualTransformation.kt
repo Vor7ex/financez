@@ -23,7 +23,8 @@ class ThousandSeparatorVisualTransformation : VisualTransformation {
 
         if (decimalSeparatorIndex != -1) {
             integerPart = originalText.substring(0, decimalSeparatorIndex)
-            decimalSuffix = originalText.substring(decimalSeparatorIndex)
+            val decimals = originalText.substring(decimalSeparatorIndex + 1)
+            decimalSuffix = ",$decimals" // Visualmente siempre se muestra coma para decimales
         } else {
             integerPart = originalText
             decimalSuffix = ""
