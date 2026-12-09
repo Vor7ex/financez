@@ -30,7 +30,7 @@ Alinear la implementación existente del onboarding de moneda base con la especi
 | II. Arquitectura Modular por Features (OCP) | PASA | `AppContainer` y `MainActivity` sin cambios; `OnboardingNavGraph` usa `viewModel { ... }` |
 | III. Fronteras de Capas y Esquema | PASA | Lógica pura de `Locale` y ordenamiento en `core/utils/`; Room intacto |
 | IV. Precisión Monetaria | PASA | Vista previa usa `125_000_000L.formatMoney(currency.code, showDecimalsAlways = true)` |
-| V. Sistema de Diseño Material 3 Estricto | PASA | Solo tokens `MaterialTheme.colorScheme` / `MaterialTheme.typography` |
+| V. Sistema de Diseño Material 3 Estricto | PASA* | Solo tokens `MaterialTheme.colorScheme` / `MaterialTheme.typography`; ver nota en Seguimiento de Complejidad |
 | VI. Calidad, Pruebas Unitarias y Simplicidad | PASA | Incluye `CurrencyCatalogTest` nuevo y ampliación de `OnboardingViewModelTest` |
 | VII. Control Manual de Git | PASA | Sin operaciones de escritura en Git |
 
@@ -60,7 +60,10 @@ app/src/main/kotlin/com/personal/financez/
 └── ui/
     ├── components/
     │   ├── BottomConfirmationBar.kt       [MODIFICAR]
-    │   └── CurrencyCatalogSheet.kt        [MODIFICAR]
+    │   ├── CurrencyCatalogSheet.kt        [MODIFICAR]
+    │   └── CurrencyItem.kt                [MODIFICAR]
+    ├── navigation/
+    │   └── AppNavHost.kt                  [AUDITAR]
     └── onboarding/
         ├── OnboardingViewModel.kt         [MODIFICAR]
         ├── OnboardingNavGraph.kt          [MODIFICAR]
@@ -81,4 +84,4 @@ app/src/test/kotlin/com/personal/financez/
 
 ## Seguimiento de Complejidad
 
-No existen violaciones a la Constitución que requieran justificación.
+No existen violaciones no justificadas. **Nota sobre Principio V (`D1`):** por decisión explícita del usuario (`Q1: B`, `FR-004`), se conserva el gesto pull-down del logo en `CurrencySelectionScreen`, mientras todos los botones e ítems mantienen Material 3 estándar sin `tactileScale`.

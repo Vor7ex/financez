@@ -12,8 +12,7 @@
 - **Regla de búsqueda (`matchesQuery`):** Ignora espacios iniciales/finales, mayúsculas/minúsculas y tildes (`unaccent().lowercase()`) sobre `code` y `name`.
 
 ### `BaseCurrencyPreference` (`data/repository/UserPreferencesRepository.kt`)
-- Almacenada en DataStore Preferences bajo la clave `stringPreferencesKey("base_currency")`.
-- Valor `String?`: `null` indica onboarding pendiente; código ISO no nulo indica onboarding completado.
+- `base_currency: String?` — Campo almacenado en DataStore Preferences bajo `stringPreferencesKey("base_currency")`; `null` indica onboarding pendiente y un código ISO no nulo indica onboarding completado.
 
 ## 2. Máquina de Estados: `OnboardingUiState`
 

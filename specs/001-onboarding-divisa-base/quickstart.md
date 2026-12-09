@@ -26,6 +26,6 @@ Debe finalizar con `BUILD SUCCESSFUL` ejecutando sin fallos todas las suites, in
    - Limpiar búsqueda, elegir una divisa externa (ej. `JPY`) y confirmar que aparece marcada como 6.ª opción en la lista rápida y permanece visible aunque luego se toque `COP` o `USD`.
    - Reabrir el catálogo y confirmar búsqueda vacía y moneda activa fijada arriba.
 4. **Rotación de pantalla:**
-   - Rotar el dispositivo con una divisa externa seleccionada y confirmar que se conservan la selección y la 6.ª opción.
+   - Rotar el dispositivo con una divisa externa seleccionada y confirmar que se conservan la selección y la 6.ª opción; rotar también con el catálogo abierto y texto en el buscador para confirmar que se preserva el filtro activo (`FR-012`).
 5. **Confirmación y reapertura:**
    - Pulsar `"Continuar con <CÓDIGO>"`, verificar ingreso al Dashboard, pulsar botón Atrás del sistema (no debe volver al onboarding), cerrar y reabrir la app (debe abrir directo en Dashboard sin parpadeo).

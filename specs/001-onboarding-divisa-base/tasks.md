@@ -34,7 +34,7 @@
 
 - [ ] T002 Implementar `CurrencyLoader.resolveInitialCurrency(locale, catalog)` y `CurrencyLoader.filterAndOrderCurrencies(currencies, query, selectedCode)` cumpliendo las restricciones de `data-model.md` (`Currency.code`, `Currency.name`, `Currency.flagEmoji`) en `app/src/main/kotlin/com/personal/financez/core/utils/CurrencyCatalog.kt`
 - [ ] T003 [P] Extender `ConfirmButton` y `BottomConfirmationBar` con parámetros opcionales retrocompatibles `enabled: Boolean = true` y `errorMessage: String? = null` usando tokens de `MaterialTheme` en `app/src/main/kotlin/com/personal/financez/ui/components/BottomConfirmationBar.kt`
-- [ ] T004 Refactorizar `OnboardingUiState` y `OnboardingViewModel` (estado inicial `Loading`, resolución inicial por `Locale`, `selectCurrency`, 6.ª moneda persistente en sesión, guardia `isSubmitting` y manejo de error en `setBaseCurrency`) conforme a `data-model.md` (`OnboardingUiState.SelectCurrency.selectedCurrency`, `OnboardingUiState.SelectCurrency.quickSelectionCurrencies`, `OnboardingUiState.SelectCurrency.isSubmitting`, `OnboardingUiState.SelectCurrency.errorMessage`, `BaseCurrencyPreference`) y `contracts/onboarding-ui-contract.md` en `app/src/main/kotlin/com/personal/financez/ui/onboarding/OnboardingViewModel.kt`
+- [ ] T004 Refactorizar `OnboardingUiState` y `OnboardingViewModel` (estado inicial `Loading`, resolución inicial por `Locale`, `selectCurrency`, 6.ª moneda persistente en sesión, guardia `isSubmitting` y manejo de error en `setBaseCurrency`) conforme a `data-model.md` (`OnboardingUiState.SelectCurrency.selectedCurrency`, `OnboardingUiState.SelectCurrency.quickSelectionCurrencies`, `OnboardingUiState.SelectCurrency.isSubmitting`, `OnboardingUiState.SelectCurrency.errorMessage`, `BaseCurrencyPreference.base_currency`) y `contracts/onboarding-ui-contract.md` en `app/src/main/kotlin/com/personal/financez/ui/onboarding/OnboardingViewModel.kt`
 
 **Checkpoint**: Base de utilidades, botón de confirmación y ViewModel lista para todas las historias.
 
@@ -55,7 +55,7 @@
 
 - [ ] T007 [P] [US1] Actualizar el subtítulo informativo de `BrandHeader` indicando que la moneda principal podrá cambiarse luego en Ajustes y se podrán usar otras divisas en las cuentas en `app/src/main/kotlin/com/personal/financez/ui/onboarding/components/BrandHeader.kt`
 - [ ] T008 [P] [US1] Reemplazar el formato hardcodeado en `SelectedCurrencyCard` usando `125_000_000L.formatMoney(currencyCode = currency.code, showDecimalsAlways = true)` en `app/src/main/kotlin/com/personal/financez/ui/onboarding/components/SelectedCurrencyCard.kt`
-- [ ] T009 [US1] Refactorizar `CurrencySelectionScreen` para recibir `OnboardingUiState.SelectCurrency`, conservar el gesto pull-down del logo sin bloquear scroll ni selección y conectar `BottomConfirmationBar` con `"Continuar con ${state.selectedCurrency.code}"`, `enabled = !state.isSubmitting` y `errorMessage = state.errorMessage` en `app/src/main/kotlin/com/personal/financez/ui/onboarding/CurrencySelectionScreen.kt`
+- [ ] T009 [US1] Refactorizar `CurrencySelectionScreen` para recibir `OnboardingUiState.SelectCurrency`, conservar el gesto pull-down del logo sin bloquear scroll ni selección, preservar `showFullCatalogSheet` con `rememberSaveable` ante rotaciones (`FR-012`) y conectar `BottomConfirmationBar` con `"Continuar con ${state.selectedCurrency.code}"`, `enabled = !state.isSubmitting` y `errorMessage = state.errorMessage` en `app/src/main/kotlin/com/personal/financez/ui/onboarding/CurrencySelectionScreen.kt`
 - [ ] T010 [US1] Actualizar `OnboardingNavGraph` para cargar el catálogo con `CurrencyLoader.loadAllCurrencies(appContainer.context)` al construir `OnboardingViewModel` y conectar `onSelectCurrency` y `onConfirm` en `app/src/main/kotlin/com/personal/financez/ui/onboarding/OnboardingNavGraph.kt`
 
 **Checkpoint**: Historia de Usuario 1 funcional y comprobable de forma independiente (MVP).
@@ -94,7 +94,7 @@
 ### Implementación para Historia de Usuario 2
 
 - [ ] T015 [P] [US2] Corregir el texto de `SearchTriggerField` a `"Buscar otra divisa"` y eliminar imports sin usar en `app/src/main/kotlin/com/personal/financez/ui/onboarding/components/SearchTriggerField.kt`
-- [ ] T016 [P] [US2] Actualizar `CurrencyCatalogSheet` para usar `CurrencyLoader.filterAndOrderCurrencies`, reemplazar el estado vacío `"404"` por mensaje amigable en español con ícono de búsqueda, mantener placeholder visible con búsqueda vacía y reiniciar el filtro al cerrar en `app/src/main/kotlin/com/personal/financez/ui/components/CurrencyCatalogSheet.kt`
+- [ ] T016 [P] [US2] Actualizar `CurrencyCatalogSheet` para usar `CurrencyLoader.filterAndOrderCurrencies`, reemplazar el estado vacío `"404"` por mensaje amigable en español con ícono de búsqueda, mantener placeholder visible con búsqueda vacía, preservar `searchQuery` con `rememberSaveable` ante rotaciones (`FR-012`) y reiniciar el filtro al cerrar (`FR-009`) en `app/src/main/kotlin/com/personal/financez/ui/components/CurrencyCatalogSheet.kt`
 
 **Checkpoint**: Todas las historias (US1, US3 y US2) integradas y comprobables independientemente.
 
@@ -120,7 +120,7 @@
 
 ### Orden dentro de cada Historia
 
-- Pruebas unitarias primero (asegurar que fallan antes o validan el contrato nuevo) → componentes/lógica → integración en pantalla/grafo.
+- `T002` y `T004` establecen los contratos base en Phase 2; las pruebas unitarias de cada historia (`T005`, `T006`, `T011`, `T013`, `T014`) validan cada incremento antes de cerrar sus componentes e integración.
 
 ### Oportunidades de Ejecución en Paralelo
 
