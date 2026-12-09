@@ -16,8 +16,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 /**
  * Botón estático y reutilizable de confirmación con color sólido institucional y micro-interacción táctil.
@@ -26,7 +26,8 @@ import androidx.compose.ui.unit.sp
 fun ConfirmButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    text: String = "CONFIRMAR"
+    text: String = "CONFIRMAR",
+    enabled: Boolean = true
 ) {
     val colors = MaterialTheme.colorScheme
     val typography = MaterialTheme.typography
@@ -36,14 +37,14 @@ fun ConfirmButton(
             .fillMaxWidth()
             .height(64.dp)
             .clip(RoundedCornerShape(14.dp))
-            .background(colors.primary)
-            .clickable(onClick = onClick),
+            .background(if (enabled) colors.primary else colors.primary.copy(alpha = 0.45f))
+            .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = text,
             style = typography.labelLarge,
-            color = colors.onPrimary
+            color = if (enabled) colors.onPrimary else colors.onPrimary.copy(alpha = 0.7f)
         )
     }
 }
@@ -55,7 +56,9 @@ fun ConfirmButton(
 fun BottomConfirmationBar(
     onConfirm: () -> Unit,
     modifier: Modifier = Modifier,
-    buttonText: String = "CONFIRMAR"
+    buttonText: String = "CONFIRMAR",
+    enabled: Boolean = true,
+    errorMessage: String? = null
 ) {
     val colors = MaterialTheme.colorScheme
 
@@ -75,7 +78,23 @@ fun BottomConfirmationBar(
                 .navigationBarsPadding()
                 .padding(horizontal = 24.dp, vertical = 14.dp)
         ) {
-            ConfirmButton(onClick = onConfirm, text = buttonText)
+            if (!errorMessage.isNullOrBlank()) {
+                Text(
+                    text = errorMessage,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.error,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 10.dp)
+                )
+            }
+
+            ConfirmButton(
+                onClick = onConfirm,
+                text = buttonText,
+                enabled = enabled
+            )
         }
     }
 }

@@ -1,9 +1,8 @@
 package com.personal.financez.core.utils
 
 import android.content.Context
-import com.personal.financez.core.utils.getFlagForCurrency
-import com.personal.financez.core.utils.unaccent
 import org.json.JSONArray
+import java.util.Locale
 
 /**
  * Modelo inmutable para representar una divisa con su código, nombre y bandera emoji.
@@ -69,5 +68,40 @@ object CurrencyLoader {
         } catch (e: Exception) {
             defaultCurrencies
         }
+    }
+
+    /**
+     * Resuelve la moneda inicial según la configuración regional del dispositivo,
+     * usando COP (Peso colombiano) como fallback si no existe coincidencia en el catálogo.
+     */
+    fun resolveInitialCurrency(
+        locale: Locale = Locale.getDefault(),
+        catalog: List<Currency> = defaultCurrencies
+    ): Currency {
+        val effectiveCatalog = if (catalog.isNotEmpty()) catalog else defaultCurrencies
+        val localeCode = runCatching { java.util.Currency.getInstance(locale).currencyCode }.getOrNull()
+        val matched = localeCode?.let { code ->
+            effectiveCatalog.firstOrNull { it.code.equals(code, ignoreCase = true) }
+        }
+        return matched
+            ?: effectiveCatalog.firstOrNull { it.code.equals("COP", ignoreCase = true) }
+            ?: defaultCurrencies.first()
+    }
+
+    /**
+     * Filtra el catálogo por texto de búsqueda y ubica primero la moneda seleccionada,
+     * ordenando el resto alfabéticamente por nombre normalizado.
+     */
+    fun filterAndOrderCurrencies(
+        currencies: List<Currency>,
+        query: String,
+        selectedCode: String
+    ): List<Currency> {
+        val filtered = currencies.filter { it.matchesQuery(query) }
+        val selected = filtered.firstOrNull { it.code.equals(selectedCode, ignoreCase = true) }
+        val others = filtered
+            .filterNot { selected != null && it.code.equals(selected.code, ignoreCase = true) }
+            .sortedBy { it.name.unaccent().lowercase() }
+        return if (selected != null) listOf(selected) + others else others
     }
 }

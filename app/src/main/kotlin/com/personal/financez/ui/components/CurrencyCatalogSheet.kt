@@ -27,8 +27,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
-import com.personal.financez.ui.components.TextField
-import com.personal.financez.ui.components.clearFocusOnTap
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,10 +43,8 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.material3.rememberModalBottomSheetState
 import com.personal.financez.core.utils.Currency
 import com.personal.financez.core.utils.CurrencyLoader
 
@@ -69,8 +66,12 @@ fun CurrencyCatalogSheet(
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var isSearchFocused by remember { mutableStateOf(false) }
 
-    val filteredCurrencies = remember(searchQuery, allCurrencies) {
-        allCurrencies.filter { it.matchesQuery(searchQuery) }
+    val filteredCurrencies = remember(searchQuery, allCurrencies, selectedCurrencyCode) {
+        CurrencyLoader.filterAndOrderCurrencies(
+            currencies = allCurrencies,
+            query = searchQuery,
+            selectedCode = selectedCurrencyCode
+        )
     }
 
     val sheetShape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
@@ -151,7 +152,7 @@ fun CurrencyCatalogSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .onFocusChanged { isSearchFocused = it.isFocused },
-                placeholderText = if (!isSearchFocused && searchQuery.isEmpty()) "Buscar por moneda o código..." else null,
+                placeholderText = if (searchQuery.isEmpty()) "Buscar por moneda o código..." else null,
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Default.Search,
@@ -184,17 +185,29 @@ fun CurrencyCatalogSheet(
                         .weight(1f),
                     contentAlignment = Alignment.Center
                 ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            text = "404",
-                            style = typography.displayMedium,
-                            color = colors.onSurfaceVariant.copy(alpha = 0.4f)
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.padding(horizontal = 24.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Search,
+                            contentDescription = null,
+                            tint = colors.onSurfaceVariant.copy(alpha = 0.55f),
+                            modifier = Modifier.size(36.dp)
                         )
-                        Spacer(modifier = Modifier.height(6.dp))
+                        Spacer(modifier = Modifier.height(10.dp))
                         Text(
-                            text = "Sin resultados para \"$searchQuery\"",
-                            style = typography.bodyLarge,
-                            color = colors.onSurfaceVariant
+                            text = "No encontramos resultados",
+                            style = typography.titleMedium,
+                            color = colors.onSurface,
+                            textAlign = TextAlign.Center
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "No hay divisas que coincidan con \"${searchQuery.trim()}\"",
+                            style = typography.bodyMedium,
+                            color = colors.onSurfaceVariant,
+                            textAlign = TextAlign.Center
                         )
                     }
                 }

@@ -42,9 +42,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.personal.financez.core.utils.getFlagForCurrency
 import com.personal.financez.core.utils.Currency
-import com.personal.financez.core.utils.CurrencyLoader
 import com.personal.financez.ui.components.BottomConfirmationBar
 import com.personal.financez.ui.components.FinanceZLogo
 import com.personal.financez.ui.onboarding.components.BrandHeader
@@ -57,8 +55,9 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun CurrencySelectionScreen(
-    initialCurrency: String = "COP",
-    onConfirm: (String) -> Unit
+    state: OnboardingUiState.SelectCurrency,
+    onSelectCurrency: (Currency) -> Unit,
+    onConfirm: () -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
     val scrollState = rememberScrollState()
@@ -171,47 +170,6 @@ fun CurrencySelectionScreen(
         }
     }
 
-    var selectedCode by rememberSaveable { mutableStateOf(initialCurrency) }
-    var selectedName by rememberSaveable {
-        mutableStateOf(
-            CurrencyLoader.defaultCurrencies.firstOrNull { it.code == initialCurrency }?.name
-                ?: "Peso colombiano"
-        )
-    }
-
-    val selectedCurrency = remember(selectedCode, selectedName) {
-        Currency(
-            code = selectedCode,
-            name = selectedName,
-            flagEmoji = getFlagForCurrency(selectedCode)
-        )
-    }
-
-    // Sexta divisa si se selecciona una que no pertenece a las 5 iniciales
-    var extraCurrencyCode by rememberSaveable {
-        mutableStateOf(
-            if (CurrencyLoader.defaultCurrencies.none { it.code == initialCurrency }) initialCurrency else null
-        )
-    }
-    var extraCurrencyName by rememberSaveable {
-        mutableStateOf(
-            if (CurrencyLoader.defaultCurrencies.none { it.code == initialCurrency }) selectedName else null
-        )
-    }
-
-    val quickSelectionCurrencies = remember(extraCurrencyCode, extraCurrencyName) {
-        val baseList = CurrencyLoader.defaultCurrencies
-        if (extraCurrencyCode != null && extraCurrencyName != null && baseList.none { it.code == extraCurrencyCode }) {
-            baseList + Currency(
-                code = extraCurrencyCode!!,
-                name = extraCurrencyName!!,
-                flagEmoji = getFlagForCurrency(extraCurrencyCode!!)
-            )
-        } else {
-            baseList
-        }
-    }
-
     var showFullCatalogSheet by rememberSaveable { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
@@ -219,7 +177,10 @@ fun CurrencySelectionScreen(
         containerColor = colors.background,
         bottomBar = {
             BottomConfirmationBar(
-                onConfirm = { onConfirm(selectedCurrency.code) }
+                onConfirm = onConfirm,
+                buttonText = "Continuar con ${state.selectedCurrency.code}",
+                enabled = !state.isSubmitting,
+                errorMessage = state.errorMessage
             )
         }
     ) { innerPadding ->
@@ -291,22 +252,15 @@ fun CurrencySelectionScreen(
                 Spacer(modifier = Modifier.height(32.dp))
 
                 // 2. Tarjeta Hero con la divisa actualmente seleccionada
-                SelectedCurrencyCard(currency = selectedCurrency)
+                SelectedCurrencyCard(currency = state.selectedCurrency)
 
                 Spacer(modifier = Modifier.height(28.dp))
 
                 // 3. Selección rápida de monedas frecuentes
                 QuickSelectionSection(
-                    currencies = quickSelectionCurrencies,
-                    selectedCode = selectedCurrency.code,
-                    onSelectCurrency = { currency ->
-                        selectedCode = currency.code
-                        selectedName = currency.name
-                        if (CurrencyLoader.defaultCurrencies.none { it.code == currency.code }) {
-                            extraCurrencyCode = currency.code
-                            extraCurrencyName = currency.name
-                        }
-                    }
+                    currencies = state.quickSelectionCurrencies,
+                    selectedCode = state.selectedCurrency.code,
+                    onSelectCurrency = onSelectCurrency
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -324,15 +278,10 @@ fun CurrencySelectionScreen(
     // Modal BottomSheet con el catálogo completo de divisas
     if (showFullCatalogSheet) {
         CurrencyCatalogSheet(
-            selectedCurrencyCode = selectedCurrency.code,
+            selectedCurrencyCode = state.selectedCurrency.code,
             onDismiss = { showFullCatalogSheet = false },
             onSelectCurrency = { currency ->
-                selectedCode = currency.code
-                selectedName = currency.name
-                if (CurrencyLoader.defaultCurrencies.none { it.code == currency.code }) {
-                    extraCurrencyCode = currency.code
-                    extraCurrencyName = currency.name
-                }
+                onSelectCurrency(currency)
                 showFullCatalogSheet = false
             },
             sheetState = sheetState

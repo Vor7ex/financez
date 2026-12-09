@@ -22,7 +22,7 @@
 
 **Propósito**: Confirmar línea base limpia antes de modificar código.
 
-- [ ] T001 Verificar baseline actual de compilación y pruebas ejecutando `.\gradlew.bat testDebugUnitTest` desde la raíz del repositorio
+- [X] T001 Verificar baseline actual de compilación y pruebas ejecutando `.\gradlew.bat testDebugUnitTest` desde la raíz del repositorio
 
 ---
 
@@ -32,9 +32,9 @@
 
 **⚠️ CRÍTICO**: Ninguna fase de historia de usuario comienza hasta completar esta fase.
 
-- [ ] T002 Implementar `CurrencyLoader.resolveInitialCurrency(locale, catalog)` y `CurrencyLoader.filterAndOrderCurrencies(currencies, query, selectedCode)` cumpliendo las restricciones de `data-model.md` (`Currency.code`, `Currency.name`, `Currency.flagEmoji`) en `app/src/main/kotlin/com/personal/financez/core/utils/CurrencyCatalog.kt`
-- [ ] T003 [P] Extender `ConfirmButton` y `BottomConfirmationBar` con parámetros opcionales retrocompatibles `enabled: Boolean = true` y `errorMessage: String? = null` usando tokens de `MaterialTheme` en `app/src/main/kotlin/com/personal/financez/ui/components/BottomConfirmationBar.kt`
-- [ ] T004 Refactorizar `OnboardingUiState` y `OnboardingViewModel` (estado inicial `Loading`, resolución inicial por `Locale`, `selectCurrency`, 6.ª moneda persistente en sesión, guardia `isSubmitting` y manejo de error en `setBaseCurrency`) conforme a `data-model.md` (`OnboardingUiState.SelectCurrency.selectedCurrency`, `OnboardingUiState.SelectCurrency.quickSelectionCurrencies`, `OnboardingUiState.SelectCurrency.isSubmitting`, `OnboardingUiState.SelectCurrency.errorMessage`, `BaseCurrencyPreference.base_currency`) y `contracts/onboarding-ui-contract.md` en `app/src/main/kotlin/com/personal/financez/ui/onboarding/OnboardingViewModel.kt`
+- [X] T002 Implementar `CurrencyLoader.resolveInitialCurrency(locale, catalog)` y `CurrencyLoader.filterAndOrderCurrencies(currencies, query, selectedCode)` cumpliendo las restricciones de `data-model.md` (`Currency.code`, `Currency.name`, `Currency.flagEmoji`) en `app/src/main/kotlin/com/personal/financez/core/utils/CurrencyCatalog.kt`
+- [X] T003 [P] Extender `ConfirmButton` y `BottomConfirmationBar` con parámetros opcionales retrocompatibles `enabled: Boolean = true` y `errorMessage: String? = null` usando tokens de `MaterialTheme` en `app/src/main/kotlin/com/personal/financez/ui/components/BottomConfirmationBar.kt`
+- [X] T004 Refactorizar `OnboardingUiState` y `OnboardingViewModel` (estado inicial `Loading`, resolución inicial por `Locale`, `selectCurrency`, 6.ª moneda persistente en sesión, guardia `isSubmitting` y manejo de error en `setBaseCurrency`) conforme a `data-model.md` (`OnboardingUiState.SelectCurrency.selectedCurrency`, `OnboardingUiState.SelectCurrency.quickSelectionCurrencies`, `OnboardingUiState.SelectCurrency.isSubmitting`, `OnboardingUiState.SelectCurrency.errorMessage`, `BaseCurrencyPreference.base_currency`) y `contracts/onboarding-ui-contract.md` en `app/src/main/kotlin/com/personal/financez/ui/onboarding/OnboardingViewModel.kt`
 
 **Checkpoint**: Base de utilidades, botón de confirmación y ViewModel lista para todas las historias.
 
@@ -48,15 +48,15 @@
 
 ### Pruebas para Historia de Usuario 1
 
-- [ ] T005 [P] [US1] Crear pruebas unitarias para `CurrencyLoader.resolveInitialCurrency` (locale válido, locale desconocido/sin país con fallback `COP` y catálogo vacío) en `app/src/test/kotlin/com/personal/financez/core/utils/CurrencyCatalogTest.kt`
-- [ ] T006 [P] [US1] Ampliar pruebas unitarias de `OnboardingViewModel` cubriendo preselección por `Locale`, cambio de selección, bloqueo ante doble invocación de `confirmSelection` y recuperación de error en `app/src/test/kotlin/com/personal/financez/ui/onboarding/OnboardingViewModelTest.kt`
+- [X] T005 [P] [US1] Crear pruebas unitarias para `CurrencyLoader.resolveInitialCurrency` (locale válido, locale desconocido/sin país con fallback `COP` y catálogo vacío) en `app/src/test/kotlin/com/personal/financez/core/utils/CurrencyCatalogTest.kt`
+- [X] T006 [P] [US1] Ampliar pruebas unitarias de `OnboardingViewModel` cubriendo preselección por `Locale`, cambio de selección, bloqueo ante doble invocación de `confirmSelection` y recuperación de error en `app/src/test/kotlin/com/personal/financez/ui/onboarding/OnboardingViewModelTest.kt`
 
 ### Implementación para Historia de Usuario 1
 
-- [ ] T007 [P] [US1] Actualizar el subtítulo informativo de `BrandHeader` indicando que la moneda principal podrá cambiarse luego en Ajustes y se podrán usar otras divisas en las cuentas en `app/src/main/kotlin/com/personal/financez/ui/onboarding/components/BrandHeader.kt`
-- [ ] T008 [P] [US1] Reemplazar el formato hardcodeado en `SelectedCurrencyCard` usando `125_000_000L.formatMoney(currencyCode = currency.code, showDecimalsAlways = true)` en `app/src/main/kotlin/com/personal/financez/ui/onboarding/components/SelectedCurrencyCard.kt`
-- [ ] T009 [US1] Refactorizar `CurrencySelectionScreen` para recibir `OnboardingUiState.SelectCurrency`, conservar el gesto pull-down del logo sin bloquear scroll ni selección, preservar `showFullCatalogSheet` con `rememberSaveable` ante rotaciones (`FR-012`) y conectar `BottomConfirmationBar` con `"Continuar con ${state.selectedCurrency.code}"`, `enabled = !state.isSubmitting` y `errorMessage = state.errorMessage` en `app/src/main/kotlin/com/personal/financez/ui/onboarding/CurrencySelectionScreen.kt`
-- [ ] T010 [US1] Actualizar `OnboardingNavGraph` para cargar el catálogo con `CurrencyLoader.loadAllCurrencies(appContainer.context)` al construir `OnboardingViewModel` y conectar `onSelectCurrency` y `onConfirm` en `app/src/main/kotlin/com/personal/financez/ui/onboarding/OnboardingNavGraph.kt`
+- [X] T007 [P] [US1] Actualizar el subtítulo informativo de `BrandHeader` indicando que la moneda principal podrá cambiarse luego en Ajustes y se podrán usar otras divisas en las cuentas en `app/src/main/kotlin/com/personal/financez/ui/onboarding/components/BrandHeader.kt`
+- [X] T008 [P] [US1] Reemplazar el formato hardcodeado en `SelectedCurrencyCard` usando `125_000_000L.formatMoney(currencyCode = currency.code, showDecimalsAlways = true)` en `app/src/main/kotlin/com/personal/financez/ui/onboarding/components/SelectedCurrencyCard.kt`
+- [X] T009 [US1] Refactorizar `CurrencySelectionScreen` para recibir `OnboardingUiState.SelectCurrency`, conservar el gesto pull-down del logo sin bloquear scroll ni selección, preservar `showFullCatalogSheet` con `rememberSaveable` ante rotaciones (`FR-012`) y conectar `BottomConfirmationBar` con `"Continuar con ${state.selectedCurrency.code}"`, `enabled = !state.isSubmitting` y `errorMessage = state.errorMessage` en `app/src/main/kotlin/com/personal/financez/ui/onboarding/CurrencySelectionScreen.kt`
+- [X] T010 [US1] Actualizar `OnboardingNavGraph` para cargar el catálogo con `CurrencyLoader.loadAllCurrencies(appContainer.context)` al construir `OnboardingViewModel` y conectar `onSelectCurrency` y `onConfirm` en `app/src/main/kotlin/com/personal/financez/ui/onboarding/OnboardingNavGraph.kt`
 
 **Checkpoint**: Historia de Usuario 1 funcional y comprobable de forma independiente (MVP).
 
@@ -70,11 +70,11 @@
 
 ### Pruebas para Historia de Usuario 3
 
-- [ ] T011 [US3] Agregar pruebas unitarias verificando estado inicial `OnboardingUiState.Loading` antes de emitir preferencias y transición directa a `OnboardingUiState.Completed` sin pasar por `SelectCurrency` cuando ya existe moneda guardada en `app/src/test/kotlin/com/personal/financez/ui/onboarding/OnboardingViewModelTest.kt`
+- [X] T011 [US3] Agregar pruebas unitarias verificando estado inicial `OnboardingUiState.Loading` antes de emitir preferencias y transición directa a `OnboardingUiState.Completed` sin pasar por `SelectCurrency` cuando ya existe moneda guardada en `app/src/test/kotlin/com/personal/financez/ui/onboarding/OnboardingViewModelTest.kt`
 
 ### Implementación para Historia de Usuario 3
 
-- [ ] T012 [US3] Auditar y confirmar que el arranque neutro y la navegación `popUpTo(NavRoutes.ONBOARDING) { inclusive = true }` no producen parpadeos ni retroceso al onboarding en `app/src/main/kotlin/com/personal/financez/ui/navigation/AppNavHost.kt` y `app/src/main/kotlin/com/personal/financez/ui/onboarding/OnboardingNavGraph.kt`
+- [X] T012 [US3] Auditar y confirmar que el arranque neutro y la navegación `popUpTo(NavRoutes.ONBOARDING) { inclusive = true }` no producen parpadeos ni retroceso al onboarding en `app/src/main/kotlin/com/personal/financez/ui/navigation/AppNavHost.kt` y `app/src/main/kotlin/com/personal/financez/ui/onboarding/OnboardingNavGraph.kt`
 
 **Checkpoint**: Historias P1 (US1 y US3) completamente verificadas.
 
@@ -88,13 +88,13 @@
 
 ### Pruebas para Historia de Usuario 2
 
-- [ ] T013 [P] [US2] Agregar pruebas unitarias para `CurrencyLoader.filterAndOrderCurrencies` (moneda activa fijada primero, orden alfabético sin tildes, espacios y sin coincidencias) en `app/src/test/kotlin/com/personal/financez/core/utils/CurrencyCatalogTest.kt`
-- [ ] T014 [P] [US2] Agregar pruebas unitarias verificando que la 6.ª divisa externa (proveniente de `Locale` o catálogo) se conserva en `quickSelectionCurrencies` al seleccionar luego una de las 5 frecuentes en `app/src/test/kotlin/com/personal/financez/ui/onboarding/OnboardingViewModelTest.kt`
+- [X] T013 [P] [US2] Agregar pruebas unitarias para `CurrencyLoader.filterAndOrderCurrencies` (moneda activa fijada primero, orden alfabético sin tildes, espacios y sin coincidencias) en `app/src/test/kotlin/com/personal/financez/core/utils/CurrencyCatalogTest.kt`
+- [X] T014 [P] [US2] Agregar pruebas unitarias verificando que la 6.ª divisa externa (proveniente de `Locale` o catálogo) se conserva en `quickSelectionCurrencies` al seleccionar luego una de las 5 frecuentes en `app/src/test/kotlin/com/personal/financez/ui/onboarding/OnboardingViewModelTest.kt`
 
 ### Implementación para Historia de Usuario 2
 
-- [ ] T015 [P] [US2] Corregir el texto de `SearchTriggerField` a `"Buscar otra divisa"` y eliminar imports sin usar en `app/src/main/kotlin/com/personal/financez/ui/onboarding/components/SearchTriggerField.kt`
-- [ ] T016 [P] [US2] Actualizar `CurrencyCatalogSheet` para usar `CurrencyLoader.filterAndOrderCurrencies`, reemplazar el estado vacío `"404"` por mensaje amigable en español con ícono de búsqueda, mantener placeholder visible con búsqueda vacía, preservar `searchQuery` con `rememberSaveable` ante rotaciones (`FR-012`) y reiniciar el filtro al cerrar (`FR-009`) en `app/src/main/kotlin/com/personal/financez/ui/components/CurrencyCatalogSheet.kt`
+- [X] T015 [P] [US2] Corregir el texto de `SearchTriggerField` a `"Buscar otra divisa"` y eliminar imports sin usar en `app/src/main/kotlin/com/personal/financez/ui/onboarding/components/SearchTriggerField.kt`
+- [X] T016 [P] [US2] Actualizar `CurrencyCatalogSheet` para usar `CurrencyLoader.filterAndOrderCurrencies`, reemplazar el estado vacío `"404"` por mensaje amigable en español con ícono de búsqueda, mantener placeholder visible con búsqueda vacía, preservar `searchQuery` con `rememberSaveable` ante rotaciones (`FR-012`) y reiniciar el filtro al cerrar (`FR-009`) en `app/src/main/kotlin/com/personal/financez/ui/components/CurrencyCatalogSheet.kt`
 
 **Checkpoint**: Todas las historias (US1, US3 y US2) integradas y comprobables independientemente.
 
@@ -104,8 +104,8 @@
 
 **Propósito**: Limpieza final, verificación de tokens Material 3 y ejecución completa de pruebas.
 
-- [ ] T017 Limpiar imports sin usar en `app/src/main/kotlin/com/personal/financez/ui/components/CurrencyItem.kt` y verificar que todos los componentes modificados usan exclusivamente tokens de `MaterialTheme`
-- [ ] T018 Ejecutar `.\gradlew.bat testDebugUnitTest` para validar todas las suites unitarias y repasar los escenarios de `specs/001-onboarding-divisa-base/quickstart.md`
+- [X] T017 Limpiar imports sin usar en `app/src/main/kotlin/com/personal/financez/ui/components/CurrencyItem.kt` y verificar que todos los componentes modificados usan exclusivamente tokens de `MaterialTheme`
+- [X] T018 Ejecutar `.\gradlew.bat testDebugUnitTest` para validar todas las suites unitarias y repasar los escenarios de `specs/001-onboarding-divisa-base/quickstart.md`
 
 ---
 

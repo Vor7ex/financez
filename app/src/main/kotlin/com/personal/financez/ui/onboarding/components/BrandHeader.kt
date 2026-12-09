@@ -34,7 +34,7 @@ fun BrandHeader(modifier: Modifier = Modifier) {
         Spacer(modifier = Modifier.height(10.dp))
 
         Text(
-            text = "Elige tu moneda principal. Podrás agregar otras monedas secundarias más adelante.",
+            text = "Elige tu moneda principal. Podrás cambiarla luego en Ajustes y usar otras divisas en tus cuentas.",
             style = typography.bodyLarge,
             color = colors.onSurfaceVariant,
             textAlign = TextAlign.Center

@@ -30,6 +30,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.personal.financez.core.utils.Currency
+import com.personal.financez.core.utils.formatMoney
+
+private const val PREVIEW_BALANCE_CENTS = 125_000_000L
 
 /**
  * Tarjeta Hero que destaca la moneda seleccionada de manera limpia y sin ruidos técnicos.
@@ -118,7 +121,10 @@ fun SelectedCurrencyCard(
                     color = colors.onSurfaceVariant
                 )
                 Text(
-                    text = "${currency.code} 1,250,000.00",
+                    text = PREVIEW_BALANCE_CENTS.formatMoney(
+                        currencyCode = currency.code,
+                        showDecimalsAlways = true
+                    ),
                     style = typography.labelMedium,
                     maxLines = 1,
                     color = colors.onSurface
