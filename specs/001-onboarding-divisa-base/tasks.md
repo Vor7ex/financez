@@ -114,6 +114,7 @@
 - [X] T024 Actualizar `SelectedCurrencyCard` para omitir el código ISO redundante (`includeCurrencyCode = false`) y evitar solapamiento con `"Formato de balance"` en `app/src/main/kotlin/com/personal/financez/ui/onboarding/components/SelectedCurrencyCard.kt`
 - [X] T025 Ampliar `MoneyFormatterTest` para `includeCurrencyCode = false` (`COP`, `EUR`, `TWD`, `EGP`, `AED`) y verificar `.\gradlew.bat testDebugUnitTest` en verde
 - [X] T026 Simplificar `Long.formatMoney` eliminando `includeCurrencyCode` y sufijo ISO, limpiar `SelectedCurrencyCard`, actualizar `MoneyFormatterTest` y registrar la decisión en `.specify/memory/constitution.md` (`v1.1.0`) y `AGENTS.md`
+- [X] T027 Remover resolución por `Locale` y dejar `COP` como moneda inicial por defecto en `CurrencyCatalog.kt`, `OnboardingViewModel.kt`, pruebas unitarias y artefactos de `specs/001-onboarding-divisa-base/`
 
 ---
 

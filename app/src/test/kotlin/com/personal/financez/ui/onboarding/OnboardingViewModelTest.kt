@@ -22,7 +22,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.io.IOException
-import java.util.Locale
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class OnboardingViewModelTest {
@@ -57,35 +56,24 @@ class OnboardingViewModelTest {
     }
 
     @Test
-    fun initial_state_preselects_currency_from_locale_or_falls_back_to_cop() = runTest {
-        val usRepo = FakeUserPreferencesRepository(initialCurrency = null)
-        val usViewModel = OnboardingViewModel(
-            preferencesRepository = usRepo,
-            catalog = extendedCatalog,
-            defaultLocaleProvider = { Locale.US }
-        )
-
-        val usState = usViewModel.uiState.value as OnboardingUiState.SelectCurrency
-        assertEquals("USD", usState.selectedCurrency.code)
-
-        val rootRepo = FakeUserPreferencesRepository(initialCurrency = null)
-        val rootViewModel = OnboardingViewModel(
-            preferencesRepository = rootRepo,
-            catalog = extendedCatalog,
-            defaultLocaleProvider = { Locale.ROOT }
-        )
-
-        val rootState = rootViewModel.uiState.value as OnboardingUiState.SelectCurrency
-        assertEquals("COP", rootState.selectedCurrency.code)
-    }
-
-    @Test
-    fun external_currency_from_locale_or_catalog_persists_as_sixth_quick_option_in_session() = runTest {
+    fun initial_state_defaults_to_cop_when_no_base_currency_configured() = runTest {
         val repo = FakeUserPreferencesRepository(initialCurrency = null)
         val viewModel = OnboardingViewModel(
             preferencesRepository = repo,
-            catalog = extendedCatalog,
-            defaultLocaleProvider = { Locale("es", "CO") }
+            catalog = extendedCatalog
+        )
+
+        val state = viewModel.uiState.value as OnboardingUiState.SelectCurrency
+        assertEquals("COP", state.selectedCurrency.code)
+        assertEquals(5, state.quickSelectionCurrencies.size)
+    }
+
+    @Test
+    fun external_currency_from_catalog_persists_as_sixth_quick_option_in_session() = runTest {
+        val repo = FakeUserPreferencesRepository(initialCurrency = null)
+        val viewModel = OnboardingViewModel(
+            preferencesRepository = repo,
+            catalog = extendedCatalog
         )
 
         viewModel.selectCurrency(jpy)

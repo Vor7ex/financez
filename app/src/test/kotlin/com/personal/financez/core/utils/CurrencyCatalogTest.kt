@@ -4,7 +4,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
-import java.util.Locale
 
 class CurrencyCatalogTest {
 
@@ -13,39 +12,6 @@ class CurrencyCatalogTest {
         Currency("GBP", "Libra esterlina", "🇬🇧"),
         Currency("BRL", "Real brasileño", "🇧🇷")
     )
-
-    @Test
-    fun resolveInitialCurrency_returns_matching_currency_for_valid_locale() {
-        val resultUs = CurrencyLoader.resolveInitialCurrency(Locale.US, extendedCatalog)
-        val resultJapan = CurrencyLoader.resolveInitialCurrency(Locale.JAPAN, extendedCatalog)
-        val resultCo = CurrencyLoader.resolveInitialCurrency(Locale("es", "CO"), extendedCatalog)
-
-        assertEquals("USD", resultUs.code)
-        assertEquals("JPY", resultJapan.code)
-        assertEquals("COP", resultCo.code)
-    }
-
-    @Test
-    fun resolveInitialCurrency_falls_back_to_COP_for_locale_without_country_or_unknown() {
-        val resultRoot = CurrencyLoader.resolveInitialCurrency(Locale.ROOT, extendedCatalog)
-        val resultUnknown = CurrencyLoader.resolveInitialCurrency(Locale("es", "ZZ"), extendedCatalog)
-
-        assertEquals("COP", resultRoot.code)
-        assertEquals("COP", resultUnknown.code)
-    }
-
-    @Test
-    fun resolveInitialCurrency_falls_back_to_COP_when_locale_currency_is_absent_or_catalog_empty() {
-        val limitedCatalog = listOf(
-            Currency("COP", "Peso colombiano", "🇨🇴"),
-            Currency("USD", "Dólar estadounidense", "🇺🇸")
-        )
-        val resultAbsent = CurrencyLoader.resolveInitialCurrency(Locale.JAPAN, limitedCatalog)
-        val resultEmpty = CurrencyLoader.resolveInitialCurrency(Locale.JAPAN, emptyList())
-
-        assertEquals("COP", resultAbsent.code)
-        assertEquals("COP", resultEmpty.code)
-    }
 
     @Test
     fun filterAndOrderCurrencies_places_selected_currency_first_and_sorts_rest_alphabetically() {

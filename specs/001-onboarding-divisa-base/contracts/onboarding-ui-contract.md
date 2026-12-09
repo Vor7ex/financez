@@ -9,7 +9,6 @@
 - `CurrencyLoader.loadAllCurrencies(context: Context): List<Currency>` — Carga diferida del catálogo completo desde assets con fallback seguro a `defaultCurrencies`.
 - `CurrencyLoader.getSymbolForCurrency(code: String): String` — Devuelve el símbolo monetario asociado al código ISO desde el catálogo cargado o su respaldo determinista.
 - `CurrencyLoader.parseCurrenciesJson(jsonString: String): List<Currency>` — Parsea el JSON de divisas incluyendo el campo `symbol`.
-- `CurrencyLoader.resolveInitialCurrency(locale: Locale = Locale.getDefault(), catalog: List<Currency> = defaultCurrencies): Currency` — Resuelve la divisa inicial según `locale` buscando en `catalog`, con fallback a `COP`.
 - `CurrencyLoader.filterAndOrderCurrencies(currencies: List<Currency>, query: String, selectedCode: String): List<Currency>` — Filtra por `query` y fija la divisa `selectedCode` al inicio seguida del resto ordenado alfabéticamente por nombre normalizado.
 
 ## 2. Contrato de `OnboardingViewModel` (`ui/onboarding/OnboardingViewModel.kt`)
@@ -18,8 +17,7 @@
   ```kotlin
   class OnboardingViewModel(
       private val preferencesRepository: UserPreferencesRepository,
-      private val catalog: List<Currency> = CurrencyLoader.defaultCurrencies,
-      private val defaultLocaleProvider: () -> Locale = { Locale.getDefault() }
+      catalog: List<Currency> = CurrencyLoader.defaultCurrencies
   )
   ```
 - **Estado expuesto:** `val uiState: StateFlow<OnboardingUiState>` (valor inicial `OnboardingUiState.Loading`).

@@ -3,12 +3,11 @@
 **Feature**: `001-onboarding-divisa-base`  
 **Fecha**: 2026-12-09
 
-## 1. Resolución de moneda inicial según `Locale` del dispositivo (`FR-006`)
-- **Decisión:** Implementar una función pura `resolveInitialCurrency(locale: Locale, catalog: List<Currency>): Currency` en `core/utils/CurrencyCatalog.kt` que obtenga el código ISO mediante `runCatching { java.util.Currency.getInstance(locale).currencyCode }` y busque coincidencia en `catalog`, usando `COP` como fallback seguro. Inyectar `catalog` y `defaultLocaleProvider: () -> Locale` en `OnboardingViewModel` para testabilidad pura.
-- **Justificación:** Mantiene `core/utils/` libre de dependencias de Android framework (Principio III), maneja sin excepciones locales sin país (ej. `Locale.ROOT`) o divisas ausentes en el catálogo, y permite pruebas unitarias deterministas en JUnit 4.
+## 1. Moneda inicial por defecto (`FR-006`)
+- **Decisión:** Preseleccionar siempre `COP` (Peso colombiano) por defecto en `OnboardingViewModel` (buscando `"COP"` en el catálogo inyectado o tomando `CurrencyLoader.defaultCurrencies.first()`).
+- **Justificación:** Evita falsos positivos en dispositivos ubicados en Colombia cuyo idioma de sistema está configurado en inglés (`en_US` → `USD`), y simplifica el arranque de uso personal sin lógica de `Locale`.
 - **Alternativas evaluadas:**
-  - Resolver `Locale.getDefault()` directamente en el Composable: descartado por mezclar lógica de negocio en la capa UI y dificultar pruebas unitarias.
-  - Usar siempre `"COP"` fijo: descartado porque incumple `FR-006`.
+  - Resolver `Locale.getDefault()` con `java.util.Currency`: descartado tras probar en dispositivo real que `en_US` preseleccionaba `USD` estando en Colombia.
 
 ## 2. Gestión centralizada de estado en `OnboardingViewModel` y eliminación de parpadeo (`FR-001`, `FR-002`, `FR-007`, `FR-011`, `FR-012`)
 - **Decisión:** Centralizar `selectedCurrency`, `quickSelectionCurrencies` (incluyendo la 6.ª divisa temporal `extraCurrency`), `isSubmitting` y `errorMessage` dentro de `OnboardingViewModel`. Cambiar `initialValue` del `StateFlow` a `OnboardingUiState.Loading`. Mantener `showFullCatalogSheet` y `searchQuery` como estado efímero de presentación en UI (`rememberSaveable` para visibilidad del modal y `searchQuery` reiniciado al desmontar el modal).

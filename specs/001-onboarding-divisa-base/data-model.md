@@ -23,7 +23,7 @@
 
 - **`SelectCurrency`**
   - `selectedCurrency: Currency` — Divisa actualmente elegida.
-  - `quickSelectionCurrencies: List<Currency>` — Las 5 divisas frecuentes (`COP`, `USD`, `EUR`, `MXN`, `ARS`) más, opcionalmente, una 6.ª divisa (`extraCurrency`) si la preseleccionada por `Locale` o una elegida desde el catálogo no pertenece a las 5. Una vez agregada, permanece visible en la lista durante toda la sesión aunque el usuario alterne hacia una de las 5 frecuentes.
+  - `quickSelectionCurrencies: List<Currency>` — Las 5 divisas frecuentes (`COP`, `USD`, `EUR`, `MXN`, `ARS`) más, opcionalmente, una 6.ª divisa (`extraCurrency`) si se eligió desde el catálogo una moneda que no pertenece a las 5. Una vez agregada, permanece visible en la lista durante toda la sesión aunque el usuario alterne hacia una de las 5 frecuentes.
   - `isSubmitting: Boolean` — `true` mientras se persiste la preferencia en DataStore; deshabilita el botón de confirmación.
   - `errorMessage: String?` — Mensaje breve de error en español si falla la persistencia; `null` en operación normal.
 
@@ -34,7 +34,7 @@
 ## 3. Transiciones e Invariantes
 
 1. `Loading` → `Completed`: cuando `baseCurrency != null` al iniciar.
-2. `Loading` → `SelectCurrency`: cuando `baseCurrency == null`; resuelve `selectedCurrency` mediante `Locale` con fallback a `COP`.
+2. `Loading` → `SelectCurrency`: cuando `baseCurrency == null`; inicia con `selectedCurrency = COP`.
 3. `SelectCurrency` → `SelectCurrency`:
    - `selectCurrency(currency)`: actualiza `selectedCurrency`, limpia `errorMessage` y registra `extraCurrency` si `currency` no está en `defaultCurrencies` (conservando cualquier `extraCurrency` previa si se selecciona una de las 5 frecuentes, o reemplazándola si se elige otra externa).
    - `confirmSelection()`: si `isSubmitting` es `true`, ignora la llamada; si es `false`, marca `isSubmitting = true` y `errorMessage = null`.

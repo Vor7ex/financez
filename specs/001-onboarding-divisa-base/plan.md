@@ -6,7 +6,7 @@
 
 ## Resumen
 
-Alinear la implementación existente del onboarding de moneda base con la especificación validada (`spec.md`): centralizar el estado de selección, la 6.ª moneda temporal, la protección contra doble envío y la recuperación de errores en `OnboardingViewModel` (iniciando en `Loading` para evitar parpadeos); resolver la moneda inicial según `Locale` con fallback a `COP` desde `core/utils/CurrencyCatalog.kt`; corregir la vista previa de formato en `SelectedCurrencyCard` usando `Long.formatMoney(..., showDecimalsAlways = true)`; fijar la moneda activa al inicio del catálogo y reemplazar el estado vacío `"404"` en `CurrencyCatalogSheet`; actualizar `BottomConfirmationBar` con texto contextual `"Continuar con <CÓDIGO>"` y estado deshabilitado durante guardado; y conservar el gesto pull-down del logo en `CurrencySelectionScreen`.
+Alinear la implementación existente del onboarding de moneda base con la especificación validada (`spec.md`): centralizar el estado de selección, la 6.ª moneda temporal, la protección contra doble envío y la recuperación de errores en `OnboardingViewModel` (iniciando en `Loading` para evitar parpadeos y preseleccionando `COP` por defecto); corregir la vista previa de formato en `SelectedCurrencyCard` usando `Long.formatMoney(..., showDecimalsAlways = true)` con el símbolo propio de cada divisa; fijar la moneda activa al inicio del catálogo y reemplazar el estado vacío `"404"` en `CurrencyCatalogSheet`; actualizar `BottomConfirmationBar` con texto contextual `"Continuar con <CÓDIGO>"` y estado deshabilitado durante guardado; y conservar el gesto pull-down del logo en `CurrencySelectionScreen`.
 
 ## Contexto Técnico
 
@@ -28,7 +28,7 @@ Alinear la implementación existente del onboarding de moneda base con la especi
 |---|---|---|
 | I. Local-First y Alcance del Producto | PASA | 100% offline con DataStore Preferences; artefactos y UI en español |
 | II. Arquitectura Modular por Features (OCP) | PASA | `AppContainer` y `MainActivity` sin cambios; `OnboardingNavGraph` usa `viewModel { ... }` |
-| III. Fronteras de Capas y Esquema | PASA | Lógica pura de `Locale` y ordenamiento en `core/utils/`; Room intacto |
+| III. Fronteras de Capas y Esquema | PASA | Lógica pura de catálogo y ordenamiento en `core/utils/`; Room intacto |
 | IV. Precisión Monetaria | PASA | Vista previa usa `125_000_000L.formatMoney(currency.code, showDecimalsAlways = true)` |
 | V. Sistema de Diseño Material 3 Estricto | PASA* | Solo tokens `MaterialTheme.colorScheme` / `MaterialTheme.typography`; ver nota en Seguimiento de Complejidad |
 | VI. Calidad, Pruebas Unitarias y Simplicidad | PASA | Incluye `CurrencyCatalogTest` nuevo y ampliación de `OnboardingViewModelTest` |

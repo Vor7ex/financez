@@ -13,7 +13,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.util.Locale
 
 sealed interface OnboardingUiState {
     data object Loading : OnboardingUiState
@@ -36,23 +35,16 @@ private data class SelectionDraft(
 
 class OnboardingViewModel(
     private val preferencesRepository: UserPreferencesRepository,
-    catalog: List<Currency> = CurrencyLoader.defaultCurrencies,
-    defaultLocaleProvider: () -> Locale = { Locale.getDefault() }
+    catalog: List<Currency> = CurrencyLoader.defaultCurrencies
 ) : ViewModel() {
 
-    private val initialCurrency = CurrencyLoader.resolveInitialCurrency(
-        locale = defaultLocaleProvider(),
-        catalog = catalog
-    )
-
-    private val initialExtraCurrency = initialCurrency.takeIf { currency ->
-        CurrencyLoader.defaultCurrencies.none { it.code.equals(currency.code, ignoreCase = true) }
-    }
+    private val initialCurrency = catalog.firstOrNull {
+        it.code.equals(DEFAULT_CURRENCY_CODE, ignoreCase = true)
+    } ?: CurrencyLoader.defaultCurrencies.first()
 
     private val _selectionState = MutableStateFlow(
         SelectionDraft(
-            selectedCurrency = initialCurrency,
-            extraCurrency = initialExtraCurrency
+            selectedCurrency = initialCurrency
         )
     )
 
@@ -128,6 +120,7 @@ class OnboardingViewModel(
     }
 
     companion object {
+        const val DEFAULT_CURRENCY_CODE = "COP"
         const val SAVE_ERROR_MESSAGE = "No se pudo guardar tu moneda. Intenta de nuevo."
     }
 }

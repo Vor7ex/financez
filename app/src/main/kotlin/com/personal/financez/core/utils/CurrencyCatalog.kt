@@ -116,24 +116,6 @@ object CurrencyLoader {
     }
 
     /**
-     * Resuelve la moneda inicial según la configuración regional del dispositivo,
-     * usando COP (Peso colombiano) como fallback si no existe coincidencia en el catálogo.
-     */
-    fun resolveInitialCurrency(
-        locale: Locale = Locale.getDefault(),
-        catalog: List<Currency> = defaultCurrencies
-    ): Currency {
-        val effectiveCatalog = if (catalog.isNotEmpty()) catalog else defaultCurrencies
-        val localeCode = runCatching { java.util.Currency.getInstance(locale).currencyCode }.getOrNull()
-        val matched = localeCode?.let { code ->
-            effectiveCatalog.firstOrNull { it.code.equals(code, ignoreCase = true) }
-        }
-        return matched
-            ?: effectiveCatalog.firstOrNull { it.code.equals("COP", ignoreCase = true) }
-            ?: defaultCurrencies.first()
-    }
-
-    /**
      * Filtra el catálogo por texto de búsqueda y ubica primero la moneda seleccionada,
      * ordenando el resto alfabéticamente por nombre normalizado.
      */
