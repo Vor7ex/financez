@@ -37,7 +37,7 @@ La creación de ramas, commits, merges y pushes es responsabilidad exclusiva del
 ## Flujo Spec-Driven (Spec Kit)
 - Toda funcionalidad nueva se gestiona bajo `specs/NNN-<feature>/` usando los comandos `/speckit-*` instalados para Antigravity.
 - Las reglas de negocio específicas de cada dominio se definen dentro de su respectivo `spec.md`, nunca en esta constitución.
-- El código ya existente sirve como contexto de implementación; no se crean especificaciones retroactivas de funcionalidades ya terminadas.
+- Las funcionalidades existentes pueden auditarse y formalizarse con Spec Kit para corregir vacíos de diseño, casos borde o deuda funcional, prevaleciendo la especificación aprobada sobre la implementación previa.
 - Carril corto (`/speckit-specify` → `/speckit-plan` → `/speckit-tasks` → `/speckit-implement` → `/speckit-converge`) para cambios acotados; carril completo añadiendo `/speckit-clarify`, `/speckit-checklist` y `/speckit-analyze` para funcionalidades con lógica compleja.
 
 ## Gobernanza
@@ -45,4 +45,4 @@ La creación de ramas, commits, merges y pushes es responsabilidad exclusiva del
 - Cualquier enmienda requiere aprobación explícita del desarrollador y actualización de versión semántica (`MAJOR` cambios incompatibles de principios, `MINOR` nuevos principios o ampliaciones materiales, `PATCH` aclaraciones o redacción).
 - `AGENTS.md` actúa como guía operativa complementaria alineada con esta constitución.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-09 | **Last Amended**: 2026-12-09
+**Version**: 1.0.1 | **Ratified**: 2026-12-09 | **Last Amended**: 2026-12-09
