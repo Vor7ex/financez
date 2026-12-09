@@ -17,6 +17,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import com.personal.financez.AppContainer
+import com.personal.financez.core.utils.CurrencyLoader
 import com.personal.financez.ui.account.CreateAccountNavGraph
 import com.personal.financez.ui.dashboard.DashboardNavGraph
 import com.personal.financez.ui.onboarding.OnboardingNavGraph
@@ -49,6 +50,7 @@ fun AppNavHost(
         initialValue = InitialDestinationState.Determining,
         key1 = appContainer
     ) {
+        CurrencyLoader.loadAllCurrencies(appContainer.context)
         val configuredCurrency = appContainer.preferencesRepository.baseCurrency.first()
         val startDestination = if (configuredCurrency == null) {
             NavRoutes.ONBOARDING

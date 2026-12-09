@@ -28,7 +28,7 @@ FinanceZ es una aplicación móvil Android nativa para trazabilidad financiera p
 - Repositorios en `data/repository/`: median entre `data/local`/DataStore y los ViewModels.
 - Validaciones puras en `core/validations/`: texto, montos y porcentajes sin dependencias de UI ni Android framework.
 - Utilidades puras (texto, matemáticas, divisas) en `core/utils/`. Cero dependencias de UI.
-- Dinero en enteros (`Long` en centavos). Formato visual vía `Long.formatMoney()`.
+- Dinero en enteros (`Long` en centavos). Formato visual vía `Long.formatMoney()` (solo signo, símbolo propio de la divisa y monto, sin sufijo ISO; el código de divisa se muestra como etiqueta/elemento separado en pantalla).
 - Inputs numéricos: el estado (`ViewModel`) almacena el texto crudo del usuario; el formateo visual (puntos de miles, coma decimal) se delega estrictamente a `VisualTransformation` en Compose (`ThousandSeparatorVisualTransformation`) para evitar desfasajes en el cursor.
 - UI: Solo colores de `MaterialTheme.colorScheme` y tipografía de `MaterialTheme.typography` (Creato Display). Cero constantes directas.
 - Micro-interacciones e interactividad: Material 3 estándar (ripples, tonal elevation) y deselección/limpieza de foco global al tocar fuera (`clearFocusOnTap()`). Sin animaciones táctiles elásticas custom (`tactileScale`).

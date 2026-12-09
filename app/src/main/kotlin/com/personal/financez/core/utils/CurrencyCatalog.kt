@@ -5,12 +5,13 @@ import org.json.JSONArray
 import java.util.Locale
 
 /**
- * Modelo inmutable para representar una divisa con su código, nombre y bandera emoji.
+ * Modelo inmutable para representar una divisa con su código, nombre, bandera emoji y símbolo monetario.
  */
 data class Currency(
     val code: String,
     val name: String,
-    val flagEmoji: String = getFlagForCurrency(code)
+    val flagEmoji: String = getFlagForCurrency(code),
+    val symbol: String = CurrencyLoader.getSymbolForCurrency(code)
 ) {
     /**
      * Valida si la divisa coincide con la búsqueda (por código o nombre, ignorando acentos y mayúsculas).
@@ -30,20 +31,72 @@ data class Currency(
 object CurrencyLoader {
 
     private var cachedCurrencies: List<Currency>? = null
+    private var cachedSymbolsByCode: Map<String, String> = emptyMap()
+
+    private val fallbackSymbolsByCode = mapOf(
+        "COP" to "$",
+        "USD" to "$",
+        "EUR" to "€",
+        "MXN" to "$",
+        "ARS" to "$",
+        "GBP" to "£",
+        "JPY" to "¥",
+        "CNY" to "¥",
+        "BRL" to "R$",
+        "PEN" to "S/",
+        "CHF" to "Fr.",
+        "KRW" to "₩",
+        "INR" to "₹",
+        "TRY" to "₺",
+        "ILS" to "₪",
+        "AED" to "AED",
+        "SAR" to "SAR",
+        "QAR" to "QAR"
+    )
 
     /**
      * Monedas más utilizadas en la región para selección rápida inicial (COP de primera).
      */
     val defaultCurrencies = listOf(
-        Currency("COP", "Peso colombiano", "🇨🇴"),
-        Currency("USD", "Dólar estadounidense", "🇺🇸"),
-        Currency("EUR", "Euro", "🇪🇺"),
-        Currency("MXN", "Peso mexicano", "🇲🇽"),
-        Currency("ARS", "Peso argentino", "🇦🇷")
+        Currency("COP", "Peso colombiano", "🇨🇴", "$"),
+        Currency("USD", "Dólar estadounidense", "🇺🇸", "$"),
+        Currency("EUR", "Euro", "🇪🇺", "€"),
+        Currency("MXN", "Peso mexicano", "🇲🇽", "$"),
+        Currency("ARS", "Peso argentino", "🇦🇷", "$")
     )
 
     /**
-     * Carga diferida (lazy) del catálogo completo de 178 divisas solo cuando el usuario lo solicita.
+     * Devuelve el símbolo monetario asociado a un código ISO, priorizando los símbolos
+     * cargados desde assets/currencies.json y usando un mapa determinista como respaldo.
+     */
+    fun getSymbolForCurrency(code: String): String {
+        val normalized = code.trim().uppercase()
+        if (normalized.isEmpty()) return ""
+        return cachedSymbolsByCode[normalized]
+            ?: fallbackSymbolsByCode[normalized]
+            ?: runCatching { java.util.Currency.getInstance(normalized).getSymbol(Locale.US) }.getOrNull().orEmpty()
+    }
+
+    /**
+     * Parsea el JSON de divisas desde assets/currencies.json.
+     */
+    fun parseCurrenciesJson(jsonString: String): List<Currency> {
+        val jsonArray = JSONArray(jsonString)
+        val result = mutableListOf<Currency>()
+
+        for (i in 0 until jsonArray.length()) {
+            val item = jsonArray.getJSONObject(i)
+            val code = item.getString("code")
+            val name = item.getString("name")
+            val flag = item.optString("flag").ifBlank { getFlagForCurrency(code) }
+            val symbol = item.optString("symbol").ifBlank { getSymbolForCurrency(code) }
+            result.add(Currency(code = code, name = name, flagEmoji = flag, symbol = symbol))
+        }
+        return result
+    }
+
+    /**
+     * Carga diferida (lazy) del catálogo completo de 50 divisas solo cuando el usuario lo solicita.
      */
     fun loadAllCurrencies(context: Context): List<Currency> {
         cachedCurrencies?.let { return it }
@@ -53,17 +106,9 @@ object CurrencyLoader {
                 .bufferedReader()
                 .use { it.readText() }
 
-            val jsonArray = JSONArray(jsonString)
-            val result = mutableListOf<Currency>()
-
-            for (i in 0 until jsonArray.length()) {
-                val item = jsonArray.getJSONObject(i)
-                val code = item.getString("code")
-                val name = item.getString("name")
-                val flag = item.optString("flag").ifBlank { getFlagForCurrency(code) }
-                result.add(Currency(code = code, name = name, flagEmoji = flag))
-            }
+            val result = parseCurrenciesJson(jsonString)
             cachedCurrencies = result
+            cachedSymbolsByCode = result.associate { it.code.uppercase() to it.symbol }
             result
         } catch (e: Exception) {
             defaultCurrencies

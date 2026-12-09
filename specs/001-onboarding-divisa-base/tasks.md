@@ -106,6 +106,14 @@
 
 - [X] T017 Limpiar imports sin usar en `app/src/main/kotlin/com/personal/financez/ui/components/CurrencyItem.kt` y verificar que todos los componentes modificados usan exclusivamente tokens de `MaterialTheme`
 - [X] T018 Ejecutar `.\gradlew.bat testDebugUnitTest` para validar todas las suites unitarias y repasar los escenarios de `specs/001-onboarding-divisa-base/quickstart.md`
+- [X] T019 Agregar el campo `"symbol"` a las 50 divisas en `app/src/main/assets/currencies.json`
+- [X] T020 Extender `Currency.symbol`, `CurrencyLoader.getSymbolForCurrency`, `CurrencyLoader.parseCurrenciesJson` y `Long.formatMoney` para usar el símbolo propio de cada divisa en `app/src/main/kotlin/com/personal/financez/core/utils/CurrencyCatalog.kt`, `app/src/main/kotlin/com/personal/financez/core/utils/MoneyFormatter.kt`, `app/src/main/kotlin/com/personal/financez/ui/onboarding/components/SelectedCurrencyCard.kt` y `app/src/main/kotlin/com/personal/financez/ui/navigation/AppNavHost.kt`
+- [X] T021 Ampliar pruebas unitarias de símbolos en `app/src/test/kotlin/com/personal/financez/core/utils/MoneyFormatterTest.kt` y `app/src/test/kotlin/com/personal/financez/core/utils/CurrencyCatalogTest.kt`
+- [X] T022 Ejecutar `.\gradlew.bat testDebugUnitTest` tras la actualización de símbolos y verificar suite en verde
+- [X] T023 Extender `Long.formatMoney` con `includeCurrencyCode: Boolean = true` en `app/src/main/kotlin/com/personal/financez/core/utils/MoneyFormatter.kt`
+- [X] T024 Actualizar `SelectedCurrencyCard` para omitir el código ISO redundante (`includeCurrencyCode = false`) y evitar solapamiento con `"Formato de balance"` en `app/src/main/kotlin/com/personal/financez/ui/onboarding/components/SelectedCurrencyCard.kt`
+- [X] T025 Ampliar `MoneyFormatterTest` para `includeCurrencyCode = false` (`COP`, `EUR`, `TWD`, `EGP`, `AED`) y verificar `.\gradlew.bat testDebugUnitTest` en verde
+- [X] T026 Simplificar `Long.formatMoney` eliminando `includeCurrencyCode` y sufijo ISO, limpiar `SelectedCurrencyCard`, actualizar `MoneyFormatterTest` y registrar la decisión en `.specify/memory/constitution.md` (`v1.1.0`) y `AGENTS.md`
 
 ---
 

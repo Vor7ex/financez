@@ -15,7 +15,7 @@ Principio Abierto/Cerrado estricto: `FinanceZApplication` permanece cerrado (sol
 - `ui/`: gestión de estado reactivo con `ViewModel` + `StateFlow<UiState>`, pantallas descompuestas en `ui/<feature>/components/` y componentes reutilizables globales en `ui/components/`.
 
 ### IV. Precisión Monetaria y Manejo de Entradas Numéricas
-Todo monto o saldo monetario se almacena y opera como entero `Long` en centavos (prohibido `Float` o `Double` para representar dinero). El formateo de salida usa `Long.formatMoney()`. En entradas numéricas, el `ViewModel` conserva el texto crudo introducido por el usuario y el formateo visual (separadores de miles, coma decimal) se delega estrictamente a `VisualTransformation` en Compose (`ThousandSeparatorVisualTransformation`) para evitar desfasajes del cursor.
+Todo monto o saldo monetario se almacena y opera como entero `Long` en centavos (prohibido `Float` o `Double` para representar dinero). El formateo de salida usa `Long.formatMoney()`, el cual presenta únicamente signo, símbolo propio de la divisa y monto numérico (sin incluir sufijo de código ISO); la identificación de la divisa (código ISO o etiqueta) se muestra como elemento visual separado en las pantallas y tarjetas con contexto multimoneda. En entradas numéricas, el `ViewModel` conserva el texto crudo introducido por el usuario y el formateo visual (separadores de miles, coma decimal) se delega estrictamente a `VisualTransformation` en Compose (`ThousandSeparatorVisualTransformation`) para evitar desfasajes del cursor.
 
 ### V. Sistema de Diseño Material 3 Estricto
 Todos los colores y estilos tipográficos provienen exclusivamente de `MaterialTheme.colorScheme` y `MaterialTheme.typography` (tipografía Creato Display); prohibidas constantes hardcodeadas de color o fuente en componentes. Interactividad basada en Material 3 estándar (ripples, tonal elevation) y limpieza global de foco al tocar fuera (`clearFocusOnTap()`), sin animaciones táctiles elásticas custom.
@@ -45,4 +45,4 @@ La creación de ramas, commits, merges y pushes es responsabilidad exclusiva del
 - Cualquier enmienda requiere aprobación explícita del desarrollador y actualización de versión semántica (`MAJOR` cambios incompatibles de principios, `MINOR` nuevos principios o ampliaciones materiales, `PATCH` aclaraciones o redacción).
 - `AGENTS.md` actúa como guía operativa complementaria alineada con esta constitución.
 
-**Version**: 1.0.1 | **Ratified**: 2026-12-09 | **Last Amended**: 2026-12-09
+**Version**: 1.1.0 | **Ratified**: 2026-12-09 | **Last Amended**: 2026-12-09

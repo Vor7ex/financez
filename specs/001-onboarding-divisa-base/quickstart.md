@@ -17,7 +17,7 @@ Debe finalizar con `BUILD SUCCESSFUL` ejecutando sin fallos todas las suites, in
 1. **Primer inicio (almacenamiento limpio):**
    - Abrir la app; confirmar que entra directo a la pantalla única de selección sin parpadear ni mostrar pasos introductorios.
    - Verificar que la moneda preseleccionada coincide con el `Locale` del dispositivo (o `COP` si no aplica) y que el subtítulo indica que podrá cambiarse en Ajustes y usar otras divisas en sus cuentas.
-   - Verificar en la tarjeta superior el formato `$ 1.250.000,00 <CÓDIGO>` y en la barra inferior el botón `"Continuar con <CÓDIGO>"`.
+   - Verificar en la tarjeta superior el formato sin código ISO repetido (ej. `$ 1.250.000,00` para `COP`, `NT$ 1.250.000,00` para `TWD`, `E£ 1.250.000,00` para `EGP`, sin solaparse con `"Formato de balance"`) y en la barra inferior el botón `"Continuar con <CÓDIGO>"`.
 2. **Gesto lúdico de marca:**
    - Deslizar hacia abajo desde el tope superior hasta revelar el logo `FinanceZ` con vibración háptica; deslizar hacia arriba para ocultarlo y comprobar que el scroll vertical normal funciona sin bloqueos.
 3. **Catálogo completo y 6.ª moneda:**

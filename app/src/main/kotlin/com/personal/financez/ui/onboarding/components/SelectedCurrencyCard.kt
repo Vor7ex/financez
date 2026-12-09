@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -112,22 +113,28 @@ fun SelectedCurrencyCard(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     text = "Formato de balance",
                     style = typography.labelSmall,
-                    color = colors.onSurfaceVariant
+                    color = colors.onSurfaceVariant,
+                    maxLines = 1
                 )
                 Text(
                     text = PREVIEW_BALANCE_CENTS.formatMoney(
                         currencyCode = currency.code,
-                        showDecimalsAlways = true
+                        showDecimalsAlways = true,
+                        symbol = currency.symbol
                     ),
                     style = typography.labelMedium,
+                    color = colors.onSurface,
+                    textAlign = TextAlign.End,
                     maxLines = 1,
-                    color = colors.onSurface
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
                 )
             }
         }

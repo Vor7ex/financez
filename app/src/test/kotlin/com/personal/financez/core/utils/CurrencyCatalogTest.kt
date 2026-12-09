@@ -3,6 +3,7 @@ package com.personal.financez.core.utils
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 import java.util.Locale
 
 class CurrencyCatalogTest {
@@ -90,5 +91,25 @@ class CurrencyCatalogTest {
         )
 
         assertTrue(filtered.isEmpty())
+    }
+
+    @Test
+    fun parseCurrenciesJson_loads_all_50_currencies_with_non_empty_symbols() {
+        val assetFile = listOf(
+            File("src/main/assets/currencies.json"),
+            File("app/src/main/assets/currencies.json")
+        ).first { it.exists() }
+
+        val parsed = CurrencyLoader.parseCurrenciesJson(assetFile.readText())
+
+        assertEquals(50, parsed.size)
+        assertTrue(parsed.all { it.code.isNotBlank() && it.name.isNotBlank() && it.flagEmoji.isNotBlank() && it.symbol.isNotBlank() })
+
+        val byCode = parsed.associateBy { it.code }
+        assertEquals("$", byCode.getValue("COP").symbol)
+        assertEquals("€", byCode.getValue("EUR").symbol)
+        assertEquals("£", byCode.getValue("GBP").symbol)
+        assertEquals("¥", byCode.getValue("JPY").symbol)
+        assertEquals("S/", byCode.getValue("PEN").symbol)
     }
 }

@@ -1,252 +1,302 @@
-﻿[
+[
   {
     "flag": "🇨🇴",
     "code": "COP",
-    "name": "Peso colombiano"
+    "name": "Peso colombiano",
+    "symbol": "$"
   },
   {
     "flag": "🇺🇸",
     "code": "USD",
-    "name": "Dólar estadounidense"
+    "name": "Dólar estadounidense",
+    "symbol": "$"
   },
   {
     "flag": "🇪🇺",
     "code": "EUR",
-    "name": "Euro"
+    "name": "Euro",
+    "symbol": "€"
   },
   {
     "flag": "🇲🇽",
     "code": "MXN",
-    "name": "Peso mexicano"
+    "name": "Peso mexicano",
+    "symbol": "$"
   },
   {
     "flag": "🇦🇷",
     "code": "ARS",
-    "name": "Peso argentino"
+    "name": "Peso argentino",
+    "symbol": "$"
   },
   {
     "flag": "🇧🇷",
     "code": "BRL",
-    "name": "Real brasileño"
+    "name": "Real brasileño",
+    "symbol": "R$"
   },
   {
     "flag": "🇨🇱",
     "code": "CLP",
-    "name": "Peso chileno"
+    "name": "Peso chileno",
+    "symbol": "$"
   },
   {
     "flag": "🇵🇪",
     "code": "PEN",
-    "name": "Sol peruano"
+    "name": "Sol peruano",
+    "symbol": "S/"
   },
   {
     "flag": "🇺🇾",
     "code": "UYU",
-    "name": "Peso uruguayo"
+    "name": "Peso uruguayo",
+    "symbol": "$U"
   },
   {
     "flag": "🇵🇾",
     "code": "PYG",
-    "name": "Guaraní paraguayo"
+    "name": "Guaraní paraguayo",
+    "symbol": "₲"
   },
   {
     "flag": "🇧🇴",
     "code": "BOB",
-    "name": "Boliviano"
+    "name": "Boliviano",
+    "symbol": "Bs"
   },
   {
     "flag": "🇨🇷",
     "code": "CRC",
-    "name": "Colón costarricense"
+    "name": "Colón costarricense",
+    "symbol": "₡"
   },
   {
     "flag": "🇩🇴",
     "code": "DOP",
-    "name": "Peso dominicano"
+    "name": "Peso dominicano",
+    "symbol": "RD$"
   },
   {
     "flag": "🇬🇹",
     "code": "GTQ",
-    "name": "Quetzal guatemalteco"
+    "name": "Quetzal guatemalteco",
+    "symbol": "Q"
   },
   {
     "flag": "🇭🇳",
     "code": "HNL",
-    "name": "Lempira hondureña"
+    "name": "Lempira hondureña",
+    "symbol": "L"
   },
   {
     "flag": "🇳🇮",
     "code": "NIO",
-    "name": "Córdoba nicaragüense"
+    "name": "Córdoba nicaragüense",
+    "symbol": "C$"
   },
   {
     "flag": "🇵🇦",
     "code": "PAB",
-    "name": "Balboa panameño"
+    "name": "Balboa panameño",
+    "symbol": "B/."
   },
   {
     "flag": "🇨🇦",
     "code": "CAD",
-    "name": "Dólar canadiense"
+    "name": "Dólar canadiense",
+    "symbol": "$"
   },
   {
     "flag": "🇬🇧",
     "code": "GBP",
-    "name": "Libra esterlina"
+    "name": "Libra esterlina",
+    "symbol": "£"
   },
   {
     "flag": "🇨🇭",
     "code": "CHF",
-    "name": "Franco suizo"
+    "name": "Franco suizo",
+    "symbol": "Fr."
   },
   {
     "flag": "🇸🇪",
     "code": "SEK",
-    "name": "Corona sueca"
+    "name": "Corona sueca",
+    "symbol": "kr"
   },
   {
     "flag": "🇳🇴",
     "code": "NOK",
-    "name": "Corona noruega"
+    "name": "Corona noruega",
+    "symbol": "kr"
   },
   {
     "flag": "🇩🇰",
     "code": "DKK",
-    "name": "Corona danesa"
+    "name": "Corona danesa",
+    "symbol": "kr"
   },
   {
     "flag": "🇵🇱",
     "code": "PLN",
-    "name": "Zloty polaco"
+    "name": "Zloty polaco",
+    "symbol": "zł"
   },
   {
     "flag": "🇨🇿",
     "code": "CZK",
-    "name": "Corona checa"
+    "name": "Corona checa",
+    "symbol": "Kč"
   },
   {
     "flag": "🇭🇺",
     "code": "HUF",
-    "name": "Florín húngaro"
+    "name": "Florín húngaro",
+    "symbol": "Ft"
   },
   {
     "flag": "🇷🇴",
     "code": "RON",
-    "name": "Leu rumano"
+    "name": "Leu rumano",
+    "symbol": "lei"
   },
   {
     "flag": "🇮🇸",
     "code": "ISK",
-    "name": "Corona islandesa"
+    "name": "Corona islandesa",
+    "symbol": "kr"
   },
   {
     "flag": "🇹🇷",
     "code": "TRY",
-    "name": "Lira turca"
+    "name": "Lira turca",
+    "symbol": "₺"
   },
   {
     "flag": "🇯🇵",
     "code": "JPY",
-    "name": "Yen japonés"
+    "name": "Yen japonés",
+    "symbol": "¥"
   },
   {
     "flag": "🇨🇳",
     "code": "CNY",
-    "name": "Yuan chino"
+    "name": "Yuan chino",
+    "symbol": "¥"
   },
   {
     "flag": "🇦🇺",
     "code": "AUD",
-    "name": "Dólar australiano"
+    "name": "Dólar australiano",
+    "symbol": "$"
   },
   {
     "flag": "🇳🇿",
     "code": "NZD",
-    "name": "Dólar neozelandés"
+    "name": "Dólar neozelandés",
+    "symbol": "$"
   },
   {
     "flag": "🇰🇷",
     "code": "KRW",
-    "name": "Won surcoreano"
+    "name": "Won surcoreano",
+    "symbol": "₩"
   },
   {
     "flag": "🇸🇬",
     "code": "SGD",
-    "name": "Dólar de Singapur"
+    "name": "Dólar de Singapur",
+    "symbol": "$"
   },
   {
     "flag": "🇭🇰",
     "code": "HKD",
-    "name": "Dólar de Hong Kong"
+    "name": "Dólar de Hong Kong",
+    "symbol": "$"
   },
   {
     "flag": "🇮🇳",
     "code": "INR",
-    "name": "Rupia india"
+    "name": "Rupia india",
+    "symbol": "₹"
   },
   {
     "flag": "🇹🇭",
     "code": "THB",
-    "name": "Baht tailandés"
+    "name": "Baht tailandés",
+    "symbol": "฿"
   },
   {
     "flag": "🇲🇾",
     "code": "MYR",
-    "name": "Ringgit malayo"
+    "name": "Ringgit malayo",
+    "symbol": "RM"
   },
   {
     "flag": "🇮🇩",
     "code": "IDR",
-    "name": "Rupia indonesia"
+    "name": "Rupia indonesia",
+    "symbol": "Rp"
   },
   {
     "flag": "🇵🇭",
     "code": "PHP",
-    "name": "Peso filipino"
+    "name": "Peso filipino",
+    "symbol": "₱"
   },
   {
     "flag": "🇻🇳",
     "code": "VND",
-    "name": "Dong vietnamita"
+    "name": "Dong vietnamita",
+    "symbol": "₫"
   },
   {
     "flag": "🇹🇼",
     "code": "TWD",
-    "name": "Nuevo dólar taiwanés"
+    "name": "Nuevo dólar taiwanés",
+    "symbol": "NT$"
   },
   {
     "flag": "🇦🇪",
     "code": "AED",
-    "name": "Dírham de EAU"
+    "name": "Dírham de EAU",
+    "symbol": "AED"
   },
   {
     "flag": "🇸🇦",
     "code": "SAR",
-    "name": "Riyal saudí"
+    "name": "Riyal saudí",
+    "symbol": "SAR"
   },
   {
     "flag": "🇮🇱",
     "code": "ILS",
-    "name": "Nuevo séquel israelí"
+    "name": "Nuevo séquel israelí",
+    "symbol": "₪"
   },
   {
     "flag": "🇶🇦",
     "code": "QAR",
-    "name": "Riyal catarí"
+    "name": "Riyal catarí",
+    "symbol": "QAR"
   },
   {
     "flag": "🇿🇦",
     "code": "ZAR",
-    "name": "Rand sudafricano"
+    "name": "Rand sudafricano",
+    "symbol": "R"
   },
   {
     "flag": "🇪🇬",
     "code": "EGP",
-    "name": "Libra egipcia"
+    "name": "Libra egipcia",
+    "symbol": "E£"
   },
   {
     "flag": "🇲🇦",
     "code": "MAD",
-    "name": "Dírham marroquí"
+    "name": "Dírham marroquí",
+    "symbol": "DH"
   }
 ]

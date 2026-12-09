@@ -9,6 +9,7 @@
 - `code: String` — Código ISO 4217 de 3 letras (ej. `"COP"`, `"USD"`).
 - `name: String` — Nombre legible en español (ej. `"Peso colombiano"`).
 - `flagEmoji: String` — Bandera emoji asociada.
+- `symbol: String` — Símbolo monetario de la divisa (ej. `"$"`, `"€"`, `"£"`, `"S/"`), cargado desde `assets/currencies.json`.
 - **Regla de búsqueda (`matchesQuery`):** Ignora espacios iniciales/finales, mayúsculas/minúsculas y tildes (`unaccent().lowercase()`) sobre `code` y `name`.
 
 ### `BaseCurrencyPreference` (`data/repository/UserPreferencesRepository.kt`)
