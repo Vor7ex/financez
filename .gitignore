@@ -32,3 +32,9 @@ docs/sessions/
 
 .agents
 skills-lock.json
+
+# Spec Kit extension artifacts
+.specify/extensions/.cache/
+.specify/extensions/.backup/
+.specify/extensions/*/local-config.yml
+.specify/extensions/.registry

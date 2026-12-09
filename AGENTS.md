@@ -42,3 +42,9 @@ FinanceZ es una aplicación móvil Android nativa para trazabilidad financiera p
 - **ViewModels:** DSL Compose `viewModel { ... }` (cero factories manuales con `as T`).
 - **`MainActivity` pasivo:** Host de ~20 líneas que solo monta `AppNavHost(app.container)`.
 - **`AppNavHost`:** Registro declarativo de features en una lista.
+
+## 6. Metodología Spec-Driven (Spec Kit)
+- **Constitución:** `.specify/memory/constitution.md` gobierna la planificación y el análisis arquitectónico; las reglas de negocio específicas viven en cada `specs/NNN-<feature>/spec.md`.
+- **Flujo de skills:** `/speckit-specify`, `/speckit-clarify`, `/speckit-plan`, `/speckit-checklist`, `/speckit-tasks`, `/speckit-analyze`, `/speckit-implement`, `/speckit-converge`.
+- **Esquema de BD:** `data/local/` (`Entities.kt`, `Daos.kt`, `FinanceZDatabase.kt`) es la única fuente de verdad (no duplicar en `docs/`).
+- **Control manual de Git:** El desarrollador gestiona ramas y commits manualmente.
