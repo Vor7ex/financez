@@ -166,3 +166,10 @@ T021 [P] [US3] RegisterExpenseViewModelTest.kt
 ## Notas
 
 - El desarrollador mantiene el control manual de ramas y commits (Principio VII de `.specify/memory/constitution.md`).
+
+
+---
+
+## Phase 7: Convergence
+
+- [X] T025 Ampliar pruebas unitarias en `app/src/test/kotlin/com/personal/financez/ui/expense/RegisterExpenseViewModelTest.kt` para cubrir el bloqueo de doble envío mientras `isSubmitting == true`, la invocación directa de `onNoteFocusLost()` y el guardado con fecha igual a `today` verificando preservación exacta de `nowMillis` per T021 / T010 / FR-007 / SC-004 (partial)

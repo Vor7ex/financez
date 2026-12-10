@@ -9,8 +9,10 @@ import com.personal.financez.data.repository.BalanceOverflowException
 import com.personal.financez.data.repository.MovementRepository
 import com.personal.financez.ui.dashboard.FakeAccountRepository
 import com.personal.financez.ui.onboarding.FakeUserPreferencesRepository
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -177,10 +179,88 @@ class RegisterExpenseViewModelTest {
         assertEquals("15000", vm.uiState.value.amountInput)
         assertEquals("Almuerzo", vm.uiState.value.concept)
     }
+
+    @Test
+    fun submit_blocks_concurrent_double_submission_while_isSubmitting() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        val movementRepo = FakeMovementRepository(onBeforeRegister = { gate.await() })
+        val vm = RegisterExpenseViewModel(
+            accountRepository = FakeAccountRepository(
+                listOf(AccountEntity(id = "a1", name = "Ahorros", type = AccountType.CUENTA_BANCARIA, balance = 100_000_00L))
+            ),
+            movementRepository = movementRepo,
+            preferencesRepository = FakeUserPreferencesRepository("COP"),
+            todayProvider = { fixedToday },
+            nowMillisProvider = { fixedNowMillis },
+            zoneId = fixedZone
+        )
+
+        vm.updateAmount("10000")
+        vm.updateConcept("Café")
+
+        val first = async(testDispatcher) { vm.submit() }
+        assertTrue(vm.uiState.value.isSubmitting)
+        assertFalse(vm.uiState.value.canSubmit)
+
+        val second = vm.submit()
+        assertFalse(second)
+
+        gate.complete(Unit)
+        assertTrue(first.await())
+        assertEquals(1, movementRepo.recorded.size)
+        assertFalse(vm.uiState.value.isSubmitting)
+    }
+
+    @Test
+    fun onNoteFocusLost_validates_note_length_and_clears_when_corrected() = runTest {
+        val vm = RegisterExpenseViewModel(
+            accountRepository = FakeAccountRepository(
+                listOf(AccountEntity(id = "a1", name = "Ahorros", type = AccountType.CUENTA_BANCARIA, balance = 100_000_00L))
+            ),
+            movementRepository = FakeMovementRepository(),
+            preferencesRepository = FakeUserPreferencesRepository("COP"),
+            todayProvider = { fixedToday },
+            nowMillisProvider = { fixedNowMillis },
+            zoneId = fixedZone
+        )
+
+        vm.updateNote("x".repeat(201))
+        vm.onNoteFocusLost()
+        assertTrue(vm.uiState.value.noteTouched)
+        assertEquals("La nota no puede superar los 200 caracteres", vm.uiState.value.noteError)
+
+        vm.updateNote("Detalle válido")
+        assertNull(vm.uiState.value.noteError)
+
+        vm.updateNote("")
+        assertNull(vm.uiState.value.noteError)
+    }
+
+    @Test
+    fun submit_with_today_date_preserves_exact_nowMillis_timestamp() = runTest {
+        val movementRepo = FakeMovementRepository()
+        val vm = RegisterExpenseViewModel(
+            accountRepository = FakeAccountRepository(
+                listOf(AccountEntity(id = "a1", name = "Ahorros", type = AccountType.CUENTA_BANCARIA, balance = 100_000_00L))
+            ),
+            movementRepository = movementRepo,
+            preferencesRepository = FakeUserPreferencesRepository("COP"),
+            todayProvider = { fixedToday },
+            nowMillisProvider = { fixedNowMillis },
+            zoneId = fixedZone
+        )
+
+        vm.updateAmount("12000")
+        vm.updateConcept("Desayuno")
+        assertTrue(vm.submit())
+        assertEquals(1, movementRepo.recorded.size)
+        assertEquals(fixedNowMillis, movementRepo.recorded.first().timestamp)
+    }
 }
 
 class FakeMovementRepository(
-    var errorToThrow: Exception? = null
+    var errorToThrow: Exception? = null,
+    var onBeforeRegister: (suspend () -> Unit)? = null
 ) : MovementRepository {
     val recorded = mutableListOf<AccountMovementEntity>()
 
@@ -191,6 +271,7 @@ class FakeMovementRepository(
         timestamp: Long,
         note: String?
     ): AccountMovementEntity {
+        onBeforeRegister?.invoke()
         errorToThrow?.let { throw it }
         val entity = AccountMovementEntity(
             type = AccountMovementType.GASTO,
