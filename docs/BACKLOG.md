@@ -20,3 +20,5 @@ Decisiones caras: 100% Offline / Local-first estricto (sin sincronización en la
 12. Como usuario, quiero conciliar el abono periódico de rendimientos en una cajita, para sumar las ganancias netas a mi capital. Requiere: #11
 13. Como usuario, quiero crear categorías personalizadas, para clasificar mis movimientos según mis propios hábitos. Requiere: #3
 14. Como usuario, quiero exportar mis movimientos a un archivo CSV, para analizar mis finanzas en herramientas externas. Requiere: #3
+15. Como usuario, quiero editar o eliminar una cuenta existente, para corregir errores de registro o retirar cuentas que ya no utilizo. Requiere: #2
+16. Como usuario, quiero asociar una institución financiera, exención de 4x1000 y tasa efectiva anual a mis cuentas bancarias, para reflejar con precisión sus condiciones bancarias. Requiere: #2

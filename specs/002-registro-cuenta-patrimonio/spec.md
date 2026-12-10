@@ -4,9 +4,17 @@
 
 **Creado**: 2026-12-09
 
-**Estado**: Borrador (Pendiente de aclaraciones)
+**Estado**: Validado (Listo para planificación)
 
 **Entrada**: Auditoría y formalización de la Historia 002 del backlog ("Como usuario, quiero registrar una cuenta de dinero con su saldo inicial, para ver mi patrimonio disponible en el panel principal").
+
+## Clarifications
+
+### Session 2026-12-09
+
+- Q: ¿Qué atributos bancarios deben incluirse en el formulario de creación de cuenta en la Historia 002? → A: Solo campos generales en Historia 002 (nombre, tipo y saldo inicial); ninguna cuenta requiere institución financiera, contemplando tanto cuentas bancarias como compartimientos físicos de efectivo (billetera, alcancía, etc.). Institución financiera, exención 4x1000 y tasa % E.A. quedan diferidos a la Historia #16.
+- Q: ¿La Historia 002 debe restringirse a la moneda base configurada o soportar múltiples divisas desde ya? → A: Historia 002 opera exclusivamente con la moneda base configurada; el formulario muestra la moneda base como referencia informativa no editable y el panel principal consolida únicamente esa moneda. Las cuentas en divisas extranjeras y el patrimonio separado por moneda quedan en la Historia #7.
+- Q: ¿El alcance de la Historia 002 se limita a crear y visualizar cuentas, o incluye edición/eliminación? → A: Alcance mínimo funcional de Historia 002 limitado a crear cuentas y visualizarlas junto con el patrimonio en el panel principal; edición y eliminación de cuentas quedan diferidas a la Historia #15.
 
 ## Escenarios de Usuario y Pruebas *(obligatorio)*
 
@@ -68,7 +76,7 @@ Como usuario que acaba de configurar su moneda base y aún no tiene cuentas, qui
 - **Error inesperado al guardar:** Si ocurre un fallo al persistir la cuenta en el almacenamiento local, el botón de confirmación se rehabilita y se muestra un mensaje breve de error en lenguaje cotidiano conservando los datos ingresados para reintentar.
 - **Rotación de pantalla o cambio de configuración:** El formulario conserva los valores ingresados y cualquier panel selector abierto; el panel principal conserva la pestaña activa (`Patrimonio` o `Cuentas`) incluso cuando no hay cuentas registradas.
 - **Retroceso desde el formulario:** Usar la flecha superior de regreso o el botón atrás del sistema descarta el borrador sin crear ninguna cuenta y regresa al panel principal.
-- **Cambio de tipo de cuenta (`Bancaria` a `Efectivo`):** Al cambiar una cuenta de tipo bancaria a efectivo, cualquier atributo exclusivo de cuenta bancaria ingresado previamente se limpia para mantener consistencia.
+- **Cambio de tipo de cuenta (`Bancaria` y `Efectivo`):** Alternar entre `Bancaria` y `Efectivo` actualiza el tipo de cuenta y el texto de ayuda contextual (ej. cuenta bancaria frente a billetera o alcancía) sin exigir institución financiera.
 - **Nombres largos o saldos grandes en cuadrícula:** En tarjetas de 2 columnas, los nombres y montos extensos se truncan limpiamente con puntos suspensivos sin desbordar ni solapar otros elementos de la tarjeta.
 - **Acceso a Ajustes en el panel principal:** La pantalla de Ajustes pertenece a una historia futura; el panel principal no debe dejar controles rotos o sin respuesta que confundan al usuario.
 
@@ -77,26 +85,25 @@ Como usuario que acaba de configurar su moneda base y aún no tiene cuentas, qui
 ### Requisitos Funcionales
 
 - **FR-001**: El sistema DEBE permitir iniciar el registro de una nueva cuenta desde la tarjeta `"Nueva cuenta"` en la pestaña `Cuentas` del panel principal.
-- **FR-002**: El formulario de creación DEBE solicitar de forma obligatoria el nombre de la cuenta (no vacío tras recortar espacios y máximo 50 caracteres), el tipo de cuenta (`Bancaria` o `Efectivo`) y el saldo inicial.
-- **FR-003**: El campo de saldo inicial DEBE aceptar un valor vacío o cero como `0`, permitir enteros y hasta 2 decimales (con punto o coma como separador de entrada), rechazar valores negativos, caracteres no numéricos o desbordamientos, y mostrar separadores de miles con punto (`.`) y decimales con coma (`,`) en tiempo real sin alterar la posición del cursor.
-- **FR-004**: El sistema DEBE ofrecer una barra inferior fija de confirmación en el formulario de nueva cuenta, deshabilitándola mientras guarda para evitar envíos duplicados; al guardar exitosamente DEBE regresar al panel principal y, ante un fallo inesperado, rehabilitarla mostrando un mensaje de error claro para reintentar.
-- **FR-005**: El sistema DEBE permitir cancelar y regresar al panel principal desde el botón superior de retroceso o el botón atrás del sistema sin guardar cambios.
-- **FR-006**: Al cambiar el tipo de cuenta de `Bancaria` a `Efectivo`, el sistema DEBE limpiar automáticamente cualquier atributo exclusivo de cuentas bancarias que estuviera seleccionado o ingresado.
-- **FR-007**: [NEEDS CLARIFICATION: ¿Qué atributos bancarios deben incluirse en el formulario de creación de cuenta en la Historia 002 (solo nombre/tipo/saldo, atributos opcionales como institución financiera, exención 4x1000 y tasa % E.A., o institución financiera obligatoria para cuentas bancarias)?]
-- **FR-008**: [NEEDS CLARIFICATION: ¿La Historia 002 debe restringirse a la moneda base configurada (dejando las cuentas en divisas extranjeras para la Historia 007) o permitir seleccionar cualquier divisa desde ya presentando el patrimonio separado por moneda sin mezclar saldos?]
-- **FR-009**: El panel principal DEBE ofrecer dos pestañas navegables mediante toque o deslizamiento horizontal: `Patrimonio` y `Cuentas`, conservando la pestaña activa ante rotaciones de pantalla independientemente de si existen cuentas o no.
-- **FR-010**: La pestaña `Patrimonio` DEBE mostrar una tarjeta destacada con el saldo consolidado formateado según el formato monetario oficial (signo, símbolo propio de la divisa y monto sin sufijo ISO), presentando el código ISO de la moneda en un elemento visual separado.
+- **FR-002**: El formulario de creación DEBE solicitar únicamente los campos generales: nombre de la cuenta (obligatorio, no vacío tras recortar espacios y máximo 50 caracteres), tipo de cuenta (`Bancaria` o `Efectivo`, incluyendo compartimientos físicos como billetera o alcancía) y saldo inicial.
+- **FR-003**: El campo de saldo inicial DEBE aceptar un valor vacío o cero como `0`, permitir enteros y hasta 2 decimales (con punto o coma como separador de entrada), rechazar valores negativos, caracteres no numéricos o desbordamientos, mostrar el símbolo de la moneda base y formatear millares con punto (`.`) y decimales con coma (`,`) en tiempo real sin alterar la posición del cursor.
+- **FR-004**: El sistema DEBE ofrecer una barra inferior fija de confirmación en el formulario de nueva cuenta, deshabilitándola mientras guarda para evitar envíos duplicados; al guardar exitosamente DEBE regresar automáticamente al panel principal reflejando la nueva cuenta y, ante un fallo inesperado, rehabilitarla mostrando un mensaje de error claro para reintentar sin perder los datos ingresados.
+- **FR-005**: El sistema DEBE permitir cancelar y regresar al panel principal desde el botón superior de retroceso o el botón atrás del sistema sin guardar cambios, y preservar el borrador del formulario ante rotaciones de pantalla.
+- **FR-006**: Ningún tipo de cuenta (`Bancaria` o `Efectivo`) DEBE exigir ni mostrar en el formulario de la Historia 002 institución financiera, exención 4x1000 ni tasa efectiva anual (`% E.A.`), atributos diferidos a la Historia #16.
+- **FR-007**: Toda cuenta creada en la Historia 002 DEBE asociarse automáticamente a la moneda base configurada; el formulario DEBE mostrar la moneda base como referencia informativa no editable (sin abrir el catálogo de selección de divisas en esta historia).
+- **FR-008**: El panel principal DEBE consolidar el patrimonio disponible sumando los saldos de las cuentas registradas en la moneda base (el soporte multimoneda queda diferido a la Historia #7).
+- **FR-009**: El panel principal DEBE ofrecer dos pestañas navegables mediante toque o deslizamiento horizontal (`Patrimonio` y `Cuentas`), mostrar un estado neutro de carga inicial y conservar la pestaña activa ante rotaciones de pantalla independientemente de si existen cuentas o no.
+- **FR-010**: La pestaña `Patrimonio` DEBE mostrar una tarjeta destacada con el saldo consolidado formateado según el formato monetario oficial (signo, símbolo propio de la divisa y monto sin sufijo ISO), presentando el código ISO de la moneda base en un elemento visual separado.
 - **FR-011**: Cuando no existan cuentas registradas, la pestaña `Patrimonio` DEBE mostrar el patrimonio en cero y un mensaje orientativo con el enlace interactivo `"agrega una cuenta"` que navegue a la pestaña `Cuentas`; cuando exista al menos una cuenta, dicho mensaje NO DEBE mostrarse aunque el patrimonio total sea cero.
 - **FR-012**: La pestaña `Cuentas` DEBE mostrar una cuadrícula de 2 columnas con la tarjeta punteada `"Nueva cuenta"` en primer lugar, seguida de las cuentas registradas ordenadas alfabéticamente por nombre.
-- **FR-013**: Cada tarjeta de cuenta en la cuadrícula DEBE mostrar el tipo de cuenta, nombre, saldo formateado con el símbolo propio de su divisa (sin sufijo ISO) y el código ISO en un elemento separado, truncando textos largos limpiamente sin desbordamientos.
-- **FR-014**: [NEEDS CLARIFICATION: ¿El alcance de la Historia 002 se limita a crear y visualizar cuentas en el panel principal, o también debe incluir edición y/o eliminación de cuentas existentes desde la pestaña Cuentas?]
-- **FR-015**: El panel principal NO DEBE exponer acciones sin implementar que aparenten estar activas; cualquier acceso a funcionalidades de historias futuras (como Ajustes) debe quedar claramente deshabilitado o diferido sin generar confusión.
+- **FR-013**: Cada tarjeta de cuenta en la cuadrícula DEBE mostrar el tipo de cuenta, nombre, saldo formateado con el símbolo propio de la moneda base (sin sufijo ISO) y el código ISO en un elemento separado, truncando textos largos limpiamente sin desbordamientos, en modo solo lectura (edición y eliminación diferidas a la Historia #15).
+- **FR-014**: El panel principal NO DEBE exponer controles rotos o sin respuesta; el acceso a Ajustes (historia futura) debe quedar oculto o diferido hasta contar con su especificación.
+- **FR-015**: Todos los textos visibles, ejemplos de ayuda y mensajes de validación DEBEN estar redactados en español natural sin jerga técnica.
 
 ### Entidades Clave
 
-- **Cuenta de Dinero**: Representa un depósito de liquidez del usuario con identificador único, nombre, tipo (`Bancaria` o `Efectivo`), saldo exacto en centavos, divisa asociada y atributos bancarios opcionales según definición pendiente *(sujeto a aclaración en FR-007)*.
-- **Institución Financiera**: Entidad bancaria o depósito electrónico de referencia (ej. Bancolombia, Nu, Davivienda, Nequi, Lulo Bank) asociable a cuentas bancarias *(sujeto a aclaración en FR-007)*.
-- **Resumen Patrimonial**: Vista consolidada de los saldos disponibles por moneda calculada a partir de las cuentas registradas del usuario.
+- **Cuenta de Dinero**: Representa un depósito de liquidez o compartimiento físico del usuario (ej. cuenta bancaria, billetera, alcancía) con identificador único, nombre, tipo (`Bancaria` o `Efectivo`), saldo exacto en centavos y divisa base asociada.
+- **Resumen Patrimonial**: Vista consolidada del saldo disponible en la moneda base calculada a partir de las cuentas registradas del usuario.
 
 ## Criterios de Éxito *(obligatorio)*
 
@@ -113,4 +120,4 @@ Como usuario que acaba de configurar su moneda base y aún no tiene cuentas, qui
 - **Dependencia previa**: Requiere que el usuario haya completado la selección de moneda base (Historia 001: `001-onboarding-divisa-base`).
 - Aplicación de uso personal, monousuario, 100% offline y en español.
 - **Formato de saldos en panel principal**: Los montos enteros exactos omiten `,00` (ej. `$ 1.500.000`) y los montos con centavos muestran siempre 2 decimales con coma (ej. `$ 5.000,50`).
-- **Fuera de alcance en esta especificación**: Registro de ingresos, gastos y transferencias (Historias #3, #4 y #6), filtros por fecha (#5), tasa de cambio manual TRM (#8), tarjetas de crédito (#9 y #10), cajitas de ahorro (#11 y #12), categorías (#13), exportación CSV (#14) y pantalla de Ajustes.
+- **Fuera de alcance en esta especificación**: Edición y eliminación de cuentas existentes (Historia #15), atributos bancarios avanzados como institución financiera, exención 4x1000 y tasa % E.A. (Historia #16), cuentas en divisas extranjeras y multimoneda (Historia #7), registro de ingresos, gastos y transferencias (Historias #3, #4 y #6), filtros por fecha (#5), tasa de cambio manual TRM (#8), tarjetas de crédito (#9 y #10), cajitas de ahorro (#11 y #12), categorías (#13), exportación CSV (#14) y pantalla de Ajustes.

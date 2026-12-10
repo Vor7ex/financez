@@ -13,13 +13,13 @@
 
 ## Completitud de Requisitos
 
-- [ ] No quedan marcadores `[NEEDS CLARIFICATION]`
-- [x] Requisitos comprobables y sin ambigüedades (salvo los 3 puntos marcados para aclaración)
+- [x] No quedan marcadores `[NEEDS CLARIFICATION]`
+- [x] Requisitos comprobables y sin ambigüedades
 - [x] Criterios de éxito medibles
 - [x] Criterios de éxito agnósticos a la tecnología
 - [x] Todos los escenarios de aceptación definidos
 - [x] Casos borde identificados
-- [ ] Alcance claramente acotado
+- [x] Alcance claramente acotado
 - [x] Dependencias y supuestos identificados
 
 ## Preparación de la Feature
@@ -31,5 +31,4 @@
 
 ## Notas
 
-- Quedan **3 marcadores `[NEEDS CLARIFICATION]`** pendientes de respuesta del usuario (`FR-007`, `FR-008`, `FR-014`) que definen el alcance exacto de atributos bancarios, multimoneda y edición/eliminación de cuentas en la Historia 002.
-- Una vez respondidas las 3 preguntas (directamente aquí o mediante `/speckit-clarify`), se actualizará `spec.md` y este checklist antes de ejecutar `/speckit-plan`.
+- No quedan aclaraciones pendientes; la especificación está validada y lista para `/speckit-clarify` (opcional) o `/speckit-plan`.
