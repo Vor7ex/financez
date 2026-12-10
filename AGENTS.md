@@ -1,11 +1,11 @@
 # Guía para Agentes — FinanceZ
 
 ## 1. Contexto del Producto
-FinanceZ es una aplicación móvil Android nativa para trazabilidad financiera personal estricta sin presupuestos restrictivos.
+FinanceZ es una aplicación móvil Android nativa orientada principalmente al registro diario y mensual de gastos e ingresos reales con baja fricción, complementado con trazabilidad del patrimonio que el usuario decida registrar (sin presupuestos restrictivos).
 
 ### Pilares Fundamentales
 - **Local-First:** 100% manual y privada en SQLite (Room). Sin red ni telemetría.
-- **Trazabilidad vs Presupuestos:** Registro exacto de flujos y distribución de activos/pasivos.
+- **Flujo Diario sin Fricción y Visibilidad Patrimonial:** Registro exacto de gastos e ingresos cotidianos sin exigir cargar la totalidad del patrimonio previamente; se permiten saldos negativos en cuentas de forma transparente cuando una salida supera el saldo registrado.
 - **Estética:** Neobanco minimalista (Dark Khaki, Hunter Green, Ocean Mist, Frosted Mint).
 
 ## 2. Decisiones Caras y Alcance

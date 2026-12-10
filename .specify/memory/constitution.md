@@ -2,8 +2,8 @@
 
 ## Principios Fundamentales
 
-### I. Local-First y Alcance del Producto
-Aplicación Android nativa 100% offline y privada (SQLite con Room + DataStore Preferences). Monousuario, sin autenticación, sin red, sin telemetría ni sincronización en la nube. Idioma español en la interfaz de usuario y en todos los artefactos de Spec Kit (`spec.md`, `plan.md`, `tasks.md`), manteniendo identificadores de código en inglés/Kotlin según las convenciones existentes.
+### I. Local-First y Propósito del Producto
+Aplicación Android nativa 100% offline y privada (SQLite con Room + DataStore Preferences). Monousuario, sin autenticación, sin red, sin telemetría ni sincronización en la nube. Su propósito principal es facilitar el registro diario y mensual de flujos reales (gastos e ingresos) con baja fricción, complementado con la trazabilidad del patrimonio que el usuario decida registrar, sin presupuestos restrictivos ni la obligación de registrar la totalidad del patrimonio previamente (las cuentas pueden reflejar saldos negativos de forma transparente cuando las salidas superan los fondos registrados). Idioma español en la interfaz de usuario y en todos los artefactos de Spec Kit (`spec.md`, `plan.md`, `tasks.md`), manteniendo identificadores de código en inglés/Kotlin según las convenciones existentes.
 
 ### II. Arquitectura Modular por Features (OCP) e Inyección Manual
 Principio Abierto/Cerrado estricto: `FinanceZApplication` permanece cerrado (solo inicializa `AppContainer`), `AppContainer` es inmutable exponiendo únicamente `context`, `database` y `preferencesRepository` (sin librerías externas de DI), `MainActivity` es un host pasivo que monta `AppNavHost(app.container)`, y cada feature encapsula su navegación mediante `FeatureNavGraph` registrada declarativamente en `AppNavHost`. Los ViewModels se construyen con el DSL Compose `viewModel { ... }` (prohibidas factories manuales con casts `as T`).
@@ -45,4 +45,4 @@ La creación de ramas, commits, merges y pushes es responsabilidad exclusiva del
 - Cualquier enmienda requiere aprobación explícita del desarrollador y actualización de versión semántica (`MAJOR` cambios incompatibles de principios, `MINOR` nuevos principios o ampliaciones materiales, `PATCH` aclaraciones o redacción).
 - `AGENTS.md` actúa como guía operativa complementaria alineada con esta constitución.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-09 | **Last Amended**: 2026-12-09
+**Version**: 1.2.0 | **Ratified**: 2026-12-09 | **Last Amended**: 2026-12-10

@@ -1,7 +1,7 @@
 # Backlog de Producto — FinanceZ
 
 ## Contexto
-Aplicación móvil Android para personas que desean trazabilidad financiera personal estricta (entradas reales, salidas efectivas y distribución patrimonial) sin presupuestos restrictivos, 100% manual y privada.  
+Aplicación móvil Android 100% manual y privada enfocada principalmente en llevar el registro diario y mensual de gastos e ingresos reales con baja fricción, complementado con visibilidad sobre la distribución del patrimonio registrado (sin presupuestos restrictivos y sin obligar a registrar todo el patrimonio previamente; las cuentas admiten saldos negativos cuando las salidas superan el saldo registrado).
 Stack: Kotlin 2.0+, Jetpack Compose (Material 3), ViewModel + StateFlow, Room (SQLite), DataStore Preferences, Inyección Manual (`AppContainer`).  
 Decisiones caras: 100% Offline / Local-first estricto (sin sincronización en la nube ni auth); Multi-moneda (moneda base configurable + cuentas en divisas alternativas con TRM manual por movimiento); Monousuario; Monoidioma (español).
 

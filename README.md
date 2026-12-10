@@ -1,15 +1,16 @@
 # FinanceZ — Trazabilidad Financiera Personal (Android)
 
-Aplicación nativa Android de contabilidad y trazabilidad patrimonial personal. Diseñada bajo un enfoque **Local-First**, **100% manual**, con **aritmética determinista** y adaptada a la realidad financiera colombiana (GMF 4x1000, Retención en la Fuente, Cajitas de Alto Rendimiento E.A., Tarjetas de Crédito con causación diferida al pago y Operaciones Multimoneda con TRM histórica).
+Aplicación nativa Android enfocada en el registro diario y mensual de flujos financieros personales (gastos e ingresos) y la trazabilidad patrimonial sin fricción. Diseñada bajo un enfoque **Local-First**, **100% manual**, con **aritmética determinista** y adaptada a la realidad financiera colombiana (GMF 4x1000, Retención en la Fuente, Cajitas de Alto Rendimiento E.A., Tarjetas de Crédito con causación diferida al pago y Operaciones Multimoneda con TRM histórica).
 
 ---
 
 ## 1. Filosofía del Producto
 
-- **Trazabilidad sobre Presupuestos:** El objetivo no es restringir el gasto mediante presupuestos artificiales, sino responder con exactitud matemática tres preguntas en cualquier instante:
-  1. ¿Cuánto dinero real entró este mes?
-  2. ¿Cuánto dinero real salió este mes?
-  3. ¿Dónde está distribuido exactamente todo mi patrimonio hoy?
+- **Registro Diario de Flujos y Visibilidad Patrimonial sin Fricción:** El objetivo principal de FinanceZ no es restringir el gasto mediante presupuestos artificiales ni obligar al usuario a cargar todo su patrimonio antes de empezar, sino registrar con baja fricción los gastos e ingresos del día a día y mes a mes, complementado con claridad sobre los fondos registrados. Permite responder tres preguntas clave en cualquier instante:
+  1. ¿Cuánto dinero real salió este mes?
+  2. ¿Cuánto dinero real entró este mes?
+  3. ¿Cómo está distribuido mi patrimonio registrado hoy?
+- **Usabilidad sobre Bloqueos Artificiales:** Un gasto cotidiano puede pagarse con dinero proveniente de fondos aún no registrados en la aplicación. Por ello, las salidas de dinero se registran libremente sin bloqueos por saldo insuficiente, reflejando de forma transparente un saldo negativo cuando el gasto supera el saldo registrado en la cuenta.
 - **Privacidad Absoluta (Offline-First):** Cero servidores externos, cero cuentas en la nube, cero telemetría y cero consumo de APIs en el MVP.
 - **Control Manual de Baja Fricción:** El usuario registra cada movimiento y define la TRM exacta de sus conversiones cambiarias.
 
