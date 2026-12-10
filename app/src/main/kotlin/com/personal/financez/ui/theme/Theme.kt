@@ -5,16 +5,25 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 
 private val FinanceZColorScheme = darkColorScheme(
-    primary = VibrantMint,
-    onPrimary = DeepOnyxText,
-    secondary = DarkHunter,
-    onSecondary = FrostedIceMint,
-    background = ObsidianForest,
-    onBackground = FrostedIceMint,
-    surface = DeepKhakiShadow,
-    onSurface = FrostedIceMint,
-    onSurfaceVariant = MutedSage,
-    outline = DarkHunter
+    primary = VibrantGreen,
+    onPrimary = DeepForestInk,
+    secondary = SurfaceElevated,
+    onSecondary = CrispMintInk,
+    secondaryContainer = ForestAccent,
+    onSecondaryContainer = CrispMintInk,
+    background = CanvasDark,
+    onBackground = CrispMintInk,
+    surface = SurfaceDark,
+    onSurface = CrispMintInk,
+    surfaceVariant = SurfaceElevated,
+    onSurfaceVariant = MutedGreenInk,
+    surfaceContainer = SurfaceDark,
+    surfaceContainerLow = CanvasDark,
+    surfaceContainerHigh = SurfaceElevated,
+    outline = SurfaceElevated,
+    outlineVariant = SurfaceElevated,
+    error = ErrorCoral,
+    onError = OnErrorDark
 )
 
 @Composable
@@ -24,6 +33,7 @@ fun FinanceZTheme(
     MaterialTheme(
         colorScheme = FinanceZColorScheme,
         typography = FinanceZTypography,
+        shapes = FinanceZShapes,
         content = content
     )
 }

@@ -29,7 +29,7 @@ fun FinanceZLogo(
             withStyle(
                 SpanStyle(
                     fontFamily = CreatoDisplay,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     fontSize = baseFontSize,
                     letterSpacing = 2.sp,
                     color = colors.onBackground
@@ -40,7 +40,7 @@ fun FinanceZLogo(
             withStyle(
                 SpanStyle(
                     fontFamily = CreatoDisplay,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     fontSize = accentFontSize,
                     letterSpacing = 2.sp,
                     color = colors.primary

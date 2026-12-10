@@ -4,59 +4,46 @@ import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.personal.financez.R
 
-// Familia tipográfica oficial de FinanceZ: Creato Display
+// Familia tipográfica oficial de FinanceZ: 3 pesos esenciales (Regular, Medium, Bold)
 val CreatoDisplay = FontFamily(
-    Font(R.font.creato_display_thin, FontWeight.Thin),
-    Font(R.font.creato_display_thin_italic, FontWeight.Thin, FontStyle.Italic),
-    Font(R.font.creato_display_light, FontWeight.Light),
-    Font(R.font.creato_display_light_italic, FontWeight.Light, FontStyle.Italic),
     Font(R.font.creato_display_regular, FontWeight.Normal),
-    Font(R.font.creato_display_regular_italic, FontWeight.Normal, FontStyle.Italic),
     Font(R.font.creato_display_medium, FontWeight.Medium),
-    Font(R.font.creato_display_medium_italic, FontWeight.Medium, FontStyle.Italic),
-    Font(R.font.creato_display_bold, FontWeight.Bold),
-    Font(R.font.creato_display_bold_italic, FontWeight.Bold, FontStyle.Italic),
-    Font(R.font.creato_display_extra_bold, FontWeight.ExtraBold),
-    Font(R.font.creato_display_extra_bold_italic, FontWeight.ExtraBold, FontStyle.Italic),
-    Font(R.font.creato_display_black, FontWeight.Black),
-    Font(R.font.creato_display_black_italic, FontWeight.Black, FontStyle.Italic)
+    Font(R.font.creato_display_bold, FontWeight.Bold)
 )
 
 /**
  * Escala tipográfica semántica de FinanceZ basada en Material 3.
- * Unificada 100% en Creato Display para garantizar coherencia visual,
- * sobriedad de neobanco y máxima legibilidad en interfaces financieras.
+ * Diseñada para lectura cómoda en pantalla móvil con solo 3 pesos reales.
  */
 val FinanceZTypography = Typography(
-    // 1. DISPLAY — Grandes balances patrimoniales y códigos ISO principales
+    // 1. DISPLAY — Balances principales y montos destacados
     displayLarge = TextStyle(
         fontFamily = CreatoDisplay,
         fontWeight = FontWeight.Bold,
-        fontSize = 56.sp,
-        lineHeight = 62.sp,
+        fontSize = 52.sp,
+        lineHeight = 58.sp,
         letterSpacing = (-0.5).sp
     ),
     displayMedium = TextStyle(
         fontFamily = CreatoDisplay,
         fontWeight = FontWeight.Bold,
-        fontSize = 48.sp,
-        lineHeight = 54.sp,
+        fontSize = 46.sp,
+        lineHeight = 52.sp,
         letterSpacing = (-0.25).sp
     ),
     displaySmall = TextStyle(
         fontFamily = CreatoDisplay,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 38.sp,
-        lineHeight = 44.sp,
-        letterSpacing = 0.sp
+        fontWeight = FontWeight.Bold,
+        fontSize = 40.sp,
+        lineHeight = 46.sp,
+        letterSpacing = (-0.25).sp
     ),
 
-    // 2. HEADLINE — Títulos de pantalla, cabeceras editoriales y modales
+    // 2. HEADLINE — Títulos de pantalla y cabeceras principales
     headlineLarge = TextStyle(
         fontFamily = CreatoDisplay,
         fontWeight = FontWeight.Bold,
@@ -73,16 +60,16 @@ val FinanceZTypography = Typography(
     ),
     headlineSmall = TextStyle(
         fontFamily = CreatoDisplay,
-        fontWeight = FontWeight.SemiBold,
+        fontWeight = FontWeight.Bold,
         fontSize = 22.sp,
         lineHeight = 28.sp,
         letterSpacing = 0.sp
     ),
 
-    // 3. TITLE — Nombres de cuentas, divisas y encabezados de listas
+    // 3. TITLE — Barras superiores, filas de cuentas, etiquetas de formularios y selectores
     titleLarge = TextStyle(
         fontFamily = CreatoDisplay,
-        fontWeight = FontWeight.SemiBold,
+        fontWeight = FontWeight.Bold,
         fontSize = 20.sp,
         lineHeight = 26.sp,
         letterSpacing = 0.sp
@@ -90,61 +77,61 @@ val FinanceZTypography = Typography(
     titleMedium = TextStyle(
         fontFamily = CreatoDisplay,
         fontWeight = FontWeight.Medium,
-        fontSize = 16.sp,
-        lineHeight = 22.sp,
-        letterSpacing = 0.15.sp
+        fontSize = 17.sp,
+        lineHeight = 23.sp,
+        letterSpacing = 0.1.sp
     ),
     titleSmall = TextStyle(
         fontFamily = CreatoDisplay,
         fontWeight = FontWeight.Medium,
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
+        fontSize = 16.sp,
+        lineHeight = 22.sp,
         letterSpacing = 0.1.sp
     ),
 
-    // 4. BODY — Cuerpos de texto, explicaciones, inputs de búsqueda y subtítulos
+    // 4. BODY — Campos de texto, párrafos, metadatos y errores legibles
     bodyLarge = TextStyle(
         fontFamily = CreatoDisplay,
         fontWeight = FontWeight.Normal,
         fontSize = 16.sp,
         lineHeight = 24.sp,
-        letterSpacing = 0.15.sp
+        letterSpacing = 0.1.sp
     ),
     bodyMedium = TextStyle(
         fontFamily = CreatoDisplay,
         fontWeight = FontWeight.Normal,
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-        letterSpacing = 0.25.sp
+        fontSize = 15.sp,
+        lineHeight = 21.sp,
+        letterSpacing = 0.15.sp
     ),
     bodySmall = TextStyle(
         fontFamily = CreatoDisplay,
-        fontWeight = FontWeight.Light,
-        fontSize = 12.sp,
-        lineHeight = 16.sp,
-        letterSpacing = 0.4.sp
+        fontWeight = FontWeight.Medium,
+        fontSize = 14.sp,
+        lineHeight = 20.sp,
+        letterSpacing = 0.2.sp
     ),
 
-    // 5. LABEL — Botones de acción, badges, pastillas monetarias y metadatos
+    // 5. LABEL — Botones de acción y códigos de divisa
     labelLarge = TextStyle(
         fontFamily = CreatoDisplay,
         fontWeight = FontWeight.Bold,
-        fontSize = 20.sp,
-        lineHeight = 20.sp,
-        letterSpacing = 1.5.sp
+        fontSize = 18.sp,
+        lineHeight = 22.sp,
+        letterSpacing = 0.5.sp
     ),
     labelMedium = TextStyle(
         fontFamily = CreatoDisplay,
         fontWeight = FontWeight.Bold,
-        fontSize = 16.sp,
-        lineHeight = 18.sp,
-        letterSpacing = 1.0.sp
+        fontSize = 15.sp,
+        lineHeight = 20.sp,
+        letterSpacing = 0.25.sp
     ),
     labelSmall = TextStyle(
         fontFamily = CreatoDisplay,
         fontWeight = FontWeight.Medium,
-        fontSize = 12.sp,
-        lineHeight = 16.sp,
-        letterSpacing = 0.5.sp
+        fontSize = 14.sp,
+        lineHeight = 20.sp,
+        letterSpacing = 0.2.sp
     )
 )

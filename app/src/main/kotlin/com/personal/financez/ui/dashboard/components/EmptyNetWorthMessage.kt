@@ -9,18 +9,20 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 /**
- * Tarjeta limpia de primer paso cuando el usuario aún no tiene cuentas registradas.
+ * Tarjeta de primer paso cuando el usuario aún no tiene cuentas registradas.
  */
 @Composable
 fun EmptyNetWorthMessage(
@@ -29,13 +31,14 @@ fun EmptyNetWorthMessage(
 ) {
     val colors = MaterialTheme.colorScheme
     val typography = MaterialTheme.typography
+    val haptic = LocalHapticFeedback.current
 
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(MaterialTheme.shapes.large)
             .background(colors.surface)
-            .padding(horizontal = 20.dp, vertical = 24.dp),
+            .padding(22.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Text(
@@ -50,20 +53,23 @@ fun EmptyNetWorthMessage(
             color = colors.onSurfaceVariant
         )
 
-        Spacer(modifier = Modifier.height(4.dp))
+        Spacer(modifier = Modifier.height(6.dp))
 
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(48.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .height(54.dp)
+                .clip(CircleShape)
                 .background(colors.primary)
-                .clickable(onClick = onAddAccount),
+                .clickable {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onAddAccount()
+                },
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = "Nueva cuenta",
-                style = typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                style = typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                 color = colors.onPrimary
             )
         }

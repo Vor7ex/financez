@@ -8,23 +8,20 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -35,16 +32,26 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.personal.financez.ui.components.FinanceZIcons
 
 data class QuickActionItem(
     val label: String,
+    val icon: ImageVector,
     val onClick: () -> Unit
 )
 
+/**
+ * Botón central de acción rápida ("+") grande y accesible al pulgar,
+ * con menú desplegable de acciones con ícono vectorial y respuesta háptica.
+ */
 @Composable
-fun QuickActionFabMenu(
+fun DashboardQuickActionMenu(
     expanded: Boolean,
     onToggle: () -> Unit,
     onDismiss: () -> Unit,
@@ -53,9 +60,11 @@ fun QuickActionFabMenu(
 ) {
     val colors = MaterialTheme.colorScheme
     val typography = MaterialTheme.typography
+    val shapes = MaterialTheme.shapes
+    val haptic = LocalHapticFeedback.current
     val rotation by animateFloatAsState(
         targetValue = if (expanded) 45f else 0f,
-        label = "fab_rotation"
+        label = "quick_action_rotation"
     )
 
     BackHandler(enabled = expanded) {
@@ -67,7 +76,7 @@ fun QuickActionFabMenu(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(colors.background.copy(alpha = 0.65f))
+                    .background(colors.background.copy(alpha = 0.72f))
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
@@ -78,11 +87,11 @@ fun QuickActionFabMenu(
 
         Column(
             modifier = Modifier
-                .align(Alignment.BottomEnd)
+                .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
-                .padding(end = 20.dp, bottom = 20.dp),
-            horizontalAlignment = Alignment.End,
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(horizontal = 20.dp, vertical = 18.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             AnimatedVisibility(
                 visible = expanded,
@@ -90,48 +99,80 @@ fun QuickActionFabMenu(
                 exit = fadeOut() + slideOutVertically(targetOffsetY = { it / 2 })
             ) {
                 Column(
-                    horizontalAlignment = Alignment.End,
+                    horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     actions.forEach { item ->
                         Row(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(24.dp))
+                                .widthIn(min = 248.dp)
+                                .shadow(elevation = 14.dp, shape = shapes.medium)
+                                .clip(shapes.medium)
                                 .background(colors.surface)
-                                .border(
-                                    width = 1.dp,
-                                    color = colors.outline.copy(alpha = 0.45f),
-                                    shape = RoundedCornerShape(24.dp)
-                                )
                                 .clickable {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                     onDismiss()
                                     item.onClick()
                                 }
-                                .padding(horizontal = 18.dp, vertical = 12.dp),
+                                .padding(horizontal = 16.dp, vertical = 14.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .clip(CircleShape)
+                                    .background(colors.primary.copy(alpha = 0.16f)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = item.icon,
+                                    contentDescription = null,
+                                    tint = colors.primary,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.width(14.dp))
+
                             Text(
                                 text = item.label,
-                                style = typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-                                color = colors.onSurface
+                                style = typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                color = colors.onSurface,
+                                modifier = Modifier.weight(1f, fill = false)
+                            )
+
+                            Spacer(modifier = Modifier.width(16.dp))
+
+                            Icon(
+                                imageVector = FinanceZIcons.ChevronRight,
+                                contentDescription = null,
+                                tint = colors.onSurfaceVariant,
+                                modifier = Modifier.size(18.dp)
                             )
                         }
                     }
                 }
             }
 
-            FloatingActionButton(
-                onClick = onToggle,
-                shape = CircleShape,
-                containerColor = colors.primary,
-                contentColor = colors.onPrimary,
-                elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 4.dp),
-                modifier = Modifier.size(56.dp)
+            Box(
+                modifier = Modifier
+                    .size(64.dp)
+                    .shadow(elevation = 16.dp, shape = CircleShape)
+                    .clip(CircleShape)
+                    .background(colors.primary)
+                    .clickable {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onToggle()
+                    },
+                contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Default.Add,
+                    imageVector = FinanceZIcons.Plus,
                     contentDescription = if (expanded) "Cerrar acciones" else "Abrir acciones",
-                    modifier = Modifier.rotate(rotation)
+                    tint = colors.onPrimary,
+                    modifier = Modifier
+                        .size(28.dp)
+                        .rotate(rotation)
                 )
             }
         }

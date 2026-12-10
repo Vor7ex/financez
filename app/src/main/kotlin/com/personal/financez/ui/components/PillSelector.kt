@@ -24,17 +24,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * Selector tipo píldora (cápsula deslizable) reutilizable.
- *
- * @param items Lista de opciones a mostrar en la píldora.
- * @param selectedIndex Índice del elemento actualmente seleccionado.
- * @param onSelect Callback invocado al seleccionar un índice.
- * @param labelProvider Función que convierte un elemento [T] en su etiqueta de texto.
- * @param overrideHorizontalBias Sesgo horizontal opcional para sincronizar directamente con gestos como Pager.
+ * Selector segmentado reutilizable con cápsula deslizante y respuesta háptica.
  */
 @Composable
 fun <T> PillSelector(
@@ -43,20 +42,23 @@ fun <T> PillSelector(
     onSelect: (T) -> Unit,
     labelProvider: (T) -> String,
     modifier: Modifier = Modifier,
-    overrideHorizontalBias: Float? = null
+    overrideHorizontalBias: Float? = null,
+    trackColor: Color = MaterialTheme.colorScheme.surface,
+    height: Dp = 44.dp
 ) {
     if (items.isEmpty()) return
 
     val colors = MaterialTheme.colorScheme
     val typography = MaterialTheme.typography
+    val haptic = LocalHapticFeedback.current
 
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(44.dp)
+            .height(height)
             .clip(CircleShape)
-            .background(colors.surface)
-            .padding(3.dp)
+            .background(trackColor)
+            .padding(4.dp)
     ) {
         val targetBias = if (items.size > 1) {
             val fraction = selectedIndex.toFloat() / (items.size - 1).toFloat()
@@ -74,7 +76,6 @@ fun <T> PillSelector(
 
         val itemWidthFraction = 1f / items.size.toFloat()
 
-        // Píldora indicadora deslizante
         Box(
             modifier = Modifier
                 .fillMaxHeight()
@@ -84,7 +85,6 @@ fun <T> PillSelector(
                 .background(colors.secondary)
         )
 
-        // Opciones interactivas
         Row(
             modifier = Modifier.fillMaxSize()
         ) {
@@ -104,14 +104,21 @@ fun <T> PillSelector(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null
                         ) {
+                            if (!isSelected) {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            }
                             onSelect(item)
                         },
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = labelProvider(item),
-                        style = typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                        color = animatedTextColor
+                        style = typography.titleSmall.copy(
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                        ),
+                        color = animatedTextColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
