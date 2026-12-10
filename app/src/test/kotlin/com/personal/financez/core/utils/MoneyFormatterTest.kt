@@ -2,6 +2,7 @@ package com.personal.financez.core.utils
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.math.BigInteger
 
 class MoneyFormatterTest {
 
@@ -32,5 +33,12 @@ class MoneyFormatterTest {
         assertEquals("AED 1.250.000,00", 125_000_000L.formatMoney("AED", showDecimalsAlways = true, symbol = "AED"))
         assertEquals("-AED 25.000", (-25_000_00L).formatMoney("AED", symbol = "AED"))
         assertEquals("1.250.000,00", 125_000_000L.formatMoney("XXX", showDecimalsAlways = true, symbol = ""))
+    }
+
+    @Test
+    fun formats_big_integer_amounts_above_long_max_and_long_min_without_overflow() {
+        assertEquals("$ 100.000.000.000.000.000", BigInteger("10000000000000000000").formatMoney("COP"))
+        assertEquals("$ 12.345.678.901.234.567.890,50", BigInteger("1234567890123456789050").formatMoney("COP"))
+        assertEquals("-$ 92.233.720.368.547.758,08", Long.MIN_VALUE.formatMoney("COP"))
     }
 }

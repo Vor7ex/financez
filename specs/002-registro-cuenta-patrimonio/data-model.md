@@ -44,7 +44,8 @@ El esquema de `FinanceZDatabase` (`version = 1`) permanece sin cambios ni migrac
 - `DashboardTab`: `PATRIMONIO`, `CUENTAS`.
 - `DashboardUiState.Loading`: estado neutro inicial mientras cargan cuentas y moneda base.
 - `DashboardUiState.Empty(baseCurrency: String = "COP", selectedTab: DashboardTab = DashboardTab.PATRIMONIO)`: estado cuando existen 0 cuentas registradas.
-- `DashboardUiState.Success(accounts: List<AccountEntity>, consolidatedNetWorth: Long, baseCurrency: String = "COP", selectedTab: DashboardTab = DashboardTab.PATRIMONIO)`: estado cuando existe al menos 1 cuenta registrada (incluso si `consolidatedNetWorth == 0L`).
+- `DashboardUiState.Success(accounts: List<AccountEntity>, consolidatedNetWorth: Long, baseCurrency: String = "COP", selectedTab: DashboardTab = DashboardTab.PATRIMONIO, summary: PatrimonySummary)`: estado cuando existe al menos 1 cuenta registrada (incluso si `consolidatedNetWorth == 0L`).
+- `AccountDistributionItem(account: AccountEntity, sharePercent: Double)` y `PatrimonySummary(totalBalance: Long, accountCount: Int, bankBalance: Long, cashBalance: Long, bankSharePercent: Double, cashSharePercent: Double, distribution: List<AccountDistributionItem>)`.
 
 ## 3. Reglas de Sanitización y Validación
 

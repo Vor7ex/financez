@@ -11,6 +11,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
+import java.math.BigInteger
+
+private val BIG_MIN_LONG = BigInteger.valueOf(Long.MIN_VALUE)
+private val BIG_MAX_LONG = BigInteger.valueOf(Long.MAX_VALUE)
 
 interface AccountRepository {
     fun observeInstitutions(): Flow<List<FinancialInstitutionEntity>>
@@ -61,7 +65,9 @@ class DefaultAccountRepository(
         return accountDao.observeAll().map { accounts ->
             accounts
                 .filter { it.currency.equals(currency, ignoreCase = true) }
-                .sumOf { it.balance }
+                .fold(BigInteger.ZERO) { acc, account -> acc.add(BigInteger.valueOf(account.balance)) }
+                .coerceIn(BIG_MIN_LONG, BIG_MAX_LONG)
+                .toLong()
         }
     }
 

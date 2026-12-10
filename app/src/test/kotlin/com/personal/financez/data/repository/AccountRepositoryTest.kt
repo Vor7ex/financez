@@ -163,6 +163,34 @@ class AccountRepositoryTest {
         val totalCop = repository.observeConsolidatedNetWorth("COP").first()
         assertEquals(1_750_000_00L, totalCop)
     }
+
+    @Test
+    fun observeConsolidatedNetWorth_saturates_at_long_max_without_negative_overflow() = runTest {
+        val repository = DefaultAccountRepository(
+            institutionDao = FakeInstitutionDao(),
+            accountDao = FakeAccountDao()
+        )
+        val large1 = AccountEntity(
+            id = "large-1",
+            name = "Cuenta Grande 1",
+            type = AccountType.CUENTA_BANCARIA,
+            balance = 50_000_000_000_000_000_00L,
+            currency = "COP"
+        )
+        val large2 = AccountEntity(
+            id = "large-2",
+            name = "Cuenta Grande 2",
+            type = AccountType.EFECTIVO,
+            balance = 50_000_000_000_000_000_00L,
+            currency = "COP"
+        )
+
+        repository.createAccount(large1)
+        repository.createAccount(large2)
+
+        val totalCop = repository.observeConsolidatedNetWorth("COP").first()
+        assertEquals(Long.MAX_VALUE, totalCop)
+    }
 }
 
 class FakeInstitutionDao : InstitutionDao {

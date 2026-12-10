@@ -1,5 +1,6 @@
 package com.personal.financez.ui.dashboard
 
+import com.personal.financez.core.utils.formatSharePercent
 import com.personal.financez.data.repository.AccountRepository
 import com.personal.financez.data.local.AccountEntity
 import com.personal.financez.data.local.FinancialInstitutionEntity
@@ -19,6 +20,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.math.BigInteger
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DashboardViewModelTest {
@@ -133,6 +135,101 @@ class DashboardViewModelTest {
         val successState = viewModel.uiState.value as DashboardUiState.Success
         assertEquals(DashboardTab.CUENTAS, successState.selectedTab)
         assertEquals(0L, successState.consolidatedNetWorth)
+        assertEquals(0.0, successState.summary.bankSharePercent, 0.001)
+        assertEquals(0.0, successState.summary.cashSharePercent, 0.001)
+    }
+
+    @Test
+    fun patrimony_summary_computes_composition_and_descending_distribution_for_base_currency() = runTest {
+        val initialAccounts = listOf(
+            AccountEntity(id = "1", name = "Alcancía", type = AccountType.EFECTIVO, balance = 150_000_00L, currency = "COP"),
+            AccountEntity(id = "2", name = "Ahorros Bancolombia", type = AccountType.CUENTA_BANCARIA, balance = 4_850_000_00L, currency = "COP"),
+            AccountEntity(id = "3", name = "Billetera", type = AccountType.EFECTIVO, balance = 380_000_00L, currency = "COP"),
+            AccountEntity(id = "4", name = "Cuenta Nu", type = AccountType.CUENTA_BANCARIA, balance = 1_920_000_00L, currency = "COP"),
+            AccountEntity(id = "5", name = "Cuenta USD", type = AccountType.CUENTA_BANCARIA, balance = 500_00L, currency = "USD")
+        )
+        val fakeAccountRepo = FakeAccountRepository(initialAccounts = initialAccounts)
+        val fakePrefsRepo = FakeUserPreferencesRepository(initialCurrency = "COP")
+
+        val viewModel = DashboardViewModel(fakeAccountRepo, fakePrefsRepo)
+        val summary = (viewModel.uiState.value as DashboardUiState.Success).summary
+
+        assertEquals(BigInteger.valueOf(7_300_000_00L), summary.totalBalance)
+        assertEquals(4, summary.accountCount)
+        assertEquals(BigInteger.valueOf(6_770_000_00L), summary.bankBalance)
+        assertEquals(BigInteger.valueOf(530_000_00L), summary.cashBalance)
+        assertEquals(92.739, summary.bankSharePercent, 0.01)
+        assertEquals(7.260, summary.cashSharePercent, 0.01)
+        assertEquals(
+            listOf("Ahorros Bancolombia", "Cuenta Nu", "Billetera", "Alcancía"),
+            summary.distribution.map { it.account.name }
+        )
+    }
+
+    @Test
+    fun patrimony_summary_handles_single_type_hundred_percent_share() = runTest {
+        val initialAccounts = listOf(
+            AccountEntity(id = "1", name = "Efectivo", type = AccountType.EFECTIVO, balance = 200_000_00L, currency = "COP")
+        )
+        val viewModel = DashboardViewModel(
+            accountRepository = FakeAccountRepository(initialAccounts),
+            preferencesRepository = FakeUserPreferencesRepository(initialCurrency = "COP")
+        )
+
+        val summary = (viewModel.uiState.value as DashboardUiState.Success).summary
+        assertEquals(BigInteger.ZERO, summary.bankBalance)
+        assertEquals(BigInteger.valueOf(200_000_00L), summary.cashBalance)
+        assertEquals(0.0, summary.bankSharePercent, 0.001)
+        assertEquals(100.0, summary.cashSharePercent, 0.001)
+    }
+
+    @Test
+    fun patrimony_summary_handles_large_15_plus_digit_accounts_exceeding_long_max_without_overflow() = runTest {
+        val twoAccounts = listOf(
+            AccountEntity(id = "1", name = "Banco", type = AccountType.CUENTA_BANCARIA, balance = 50_000_000_000_000_000_00L, currency = "COP"),
+            AccountEntity(id = "2", name = "Caja", type = AccountType.EFECTIVO, balance = 50_000_000_000_000_000_00L, currency = "COP")
+        )
+        val viewModelTwo = DashboardViewModel(
+            accountRepository = FakeAccountRepository(twoAccounts),
+            preferencesRepository = FakeUserPreferencesRepository(initialCurrency = "COP")
+        )
+        val summaryTwo = (viewModelTwo.uiState.value as DashboardUiState.Success).summary
+        assertEquals(BigInteger("10000000000000000000"), summaryTwo.totalBalance)
+        assertTrue(summaryTwo.hasPositiveBalance)
+        assertEquals("50,0%", summaryTwo.bankSharePercent.formatSharePercent())
+        assertEquals("50,0%", summaryTwo.cashSharePercent.formatSharePercent())
+
+        val threeAccounts = listOf(
+            AccountEntity(id = "1", name = "C1", type = AccountType.CUENTA_BANCARIA, balance = 70_000_000_000_000_000_00L, currency = "COP"),
+            AccountEntity(id = "2", name = "C2", type = AccountType.CUENTA_BANCARIA, balance = 70_000_000_000_000_000_00L, currency = "COP"),
+            AccountEntity(id = "3", name = "C3", type = AccountType.EFECTIVO, balance = 70_000_000_000_000_000_00L, currency = "COP")
+        )
+        val viewModelThree = DashboardViewModel(
+            accountRepository = FakeAccountRepository(threeAccounts),
+            preferencesRepository = FakeUserPreferencesRepository(initialCurrency = "COP")
+        )
+        val summaryThree = (viewModelThree.uiState.value as DashboardUiState.Success).summary
+        assertEquals(BigInteger("21000000000000000000"), summaryThree.totalBalance)
+        summaryThree.distribution.forEach { item ->
+            assertEquals("33,3%", item.sharePercent.formatSharePercent())
+        }
+    }
+
+    @Test
+    fun patrimony_summary_preserves_truthful_shares_for_extreme_large_and_small_accounts() = runTest {
+        val accounts = listOf(
+            AccountEntity(id = "1", name = "Tesoro", type = AccountType.CUENTA_BANCARIA, balance = 90_000_000_000_000_000_00L, currency = "COP"),
+            AccountEntity(id = "2", name = "Billetera", type = AccountType.EFECTIVO, balance = 500_000_00L, currency = "COP")
+        )
+        val viewModel = DashboardViewModel(
+            accountRepository = FakeAccountRepository(accounts),
+            preferencesRepository = FakeUserPreferencesRepository(initialCurrency = "COP")
+        )
+        val summary = (viewModel.uiState.value as DashboardUiState.Success).summary
+        assertEquals(">99,9%", summary.bankSharePercent.formatSharePercent())
+        assertEquals("<0,1%", summary.cashSharePercent.formatSharePercent())
+        assertEquals(">99,9%", summary.distribution[0].sharePercent.formatSharePercent())
+        assertEquals("<0,1%", summary.distribution[1].sharePercent.formatSharePercent())
     }
 }
 
@@ -152,7 +249,9 @@ open class FakeAccountRepository(
         return accountsFlow.map { accounts ->
             accounts
                 .filter { it.currency.equals(currency, ignoreCase = true) }
-                .sumOf { it.balance }
+                .fold(BigInteger.ZERO) { acc, account -> acc.add(BigInteger.valueOf(account.balance)) }
+                .coerceIn(BigInteger.valueOf(Long.MIN_VALUE), BigInteger.valueOf(Long.MAX_VALUE))
+                .toLong()
         }
     }
 

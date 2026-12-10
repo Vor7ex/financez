@@ -1,8 +1,8 @@
 package com.personal.financez.ui.dashboard.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,15 +20,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.personal.financez.core.utils.formatMoney
+import java.math.BigInteger
 
 /**
- * Tarjeta Hero de Patrimonio que muestra el saldo total consolidado
- * con curvaturas de 14.dp y tipografía oficial Creato Display.
+ * Bloque principal de patrimonio sin caja: muestra el saldo total consolidado
+ * directamente sobre el fondo, con la etiqueta ISO separada y el conteo de cuentas.
  */
 @Composable
 fun NetWorthHeroCard(
-    consolidatedNetWorth: Long,
+    consolidatedNetWorth: BigInteger,
     baseCurrency: String,
+    accountCount: Int,
+    isEmptyState: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
@@ -37,15 +40,8 @@ fun NetWorthHeroCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(colors.surface)
-            .border(
-                width = 1.dp,
-                color = colors.outline.copy(alpha = 0.25f),
-                shape = RoundedCornerShape(14.dp)
-            )
-            .padding(horizontal = 24.dp, vertical = 28.dp),
-        verticalArrangement = Arrangement.Center
+            .padding(top = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -54,25 +50,46 @@ fun NetWorthHeroCard(
         ) {
             Text(
                 text = "Patrimonio total",
-                style = typography.titleSmall,
+                style = typography.titleMedium,
                 color = colors.onSurfaceVariant
             )
 
-            Text(
-                text = baseCurrency,
-                style = typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                color = colors.onSurfaceVariant
-            )
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(colors.surface)
+                    .padding(horizontal = 8.dp, vertical = 3.dp)
+            ) {
+                Text(
+                    text = baseCurrency,
+                    style = typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                    color = colors.onSurfaceVariant
+                )
+            }
         }
-
-        Spacer(modifier = Modifier.height(10.dp))
 
         Text(
             text = consolidatedNetWorth.formatMoney(baseCurrency),
-            style = typography.displayMedium,
-            color = colors.onBackground,
+            style = typography.displaySmall.copy(
+                fontWeight = FontWeight.Bold,
+                fontFeatureSettings = "tnum"
+            ),
+            color = if (isEmptyState) colors.onSurfaceVariant else colors.onBackground,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
+        )
+
+        Spacer(modifier = Modifier.height(2.dp))
+
+        val countLabel = when (accountCount) {
+            0 -> "Sin cuentas"
+            1 -> "1 cuenta"
+            else -> "$accountCount cuentas"
+        }
+        Text(
+            text = countLabel,
+            style = typography.bodySmall,
+            color = colors.onSurfaceVariant
         )
     }
 }

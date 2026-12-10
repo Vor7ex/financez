@@ -168,3 +168,14 @@ T017 [P] [US2] SettingsGearButton.kt + DashboardTopBar.kt
 
 - [X] T022 Añadir pruebas unitarias en `app/src/test/kotlin/com/personal/financez/ui/account/CreateAccountViewModelTest.kt` cubriendo nombre mayor a 50 caracteres, desbordamiento de saldo inicial y `onBalanceFocusLost()` verificando `nameError`, `balanceError` y `canSubmit == false` per SC-003 / FR-002 / FR-003 / T009 (partial)
 - [X] T023 Eliminar el import sin usar `import androidx.compose.runtime.Composable` en `app/src/main/kotlin/com/personal/financez/ui/account/CreateAccountNavGraph.kt` per T020 (partial)
+
+
+---
+
+## Phase 8: Rediseño UI Patrimonio y Centrado de Input
+
+- [X] T024 Centrar el input de saldo inicial con ancho intrínseco y `FocusRequester` en `app/src/main/kotlin/com/personal/financez/ui/account/components/BigAmountInput.kt`
+- [X] T025 [P] Crear `Double.formatSharePercent()` y su suite de pruebas en `app/src/main/kotlin/com/personal/financez/core/utils/PercentageFormatter.kt` y `app/src/test/kotlin/com/personal/financez/core/utils/PercentageFormatterTest.kt`
+- [X] T026 Ampliar `DashboardViewModel` y `DashboardViewModelTest` con `PatrimonySummary` y `AccountDistributionItem` en `app/src/main/kotlin/com/personal/financez/ui/dashboard/DashboardViewModel.kt` y `app/src/test/kotlin/com/personal/financez/ui/dashboard/DashboardViewModelTest.kt`
+- [X] T027 Implementar la nueva UI de `Patrimonio` (`NetWorthHeroCard`, `PatrimonyCompositionCard`, `AccountDistributionSection`, `EmptyNetWorthMessage` y `DashboardNavGraph`) en `app/src/main/kotlin/com/personal/financez/ui/dashboard/`
+- [X] T028 Actualizar documentación en `specs/002-registro-cuenta-patrimonio/` y validar `.\gradlew.bat testDebugUnitTest` y `.\gradlew.bat assembleDebug`

@@ -1,9 +1,11 @@
 package com.personal.financez.core.utils
 
+import java.math.BigInteger
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.util.Locale
-import kotlin.math.abs
+
+private val HUNDRED_CENTS = BigInteger.valueOf(100L)
 
 /**
  * Formatea un valor monetario almacenado en centavos (`Long`) a una representación legible
@@ -14,10 +16,27 @@ fun Long.formatMoney(
     showDecimalsAlways: Boolean = false,
     symbol: String? = null
 ): String {
-    val isNegative = this < 0
-    val absValue = abs(this)
-    val integerPart = absValue / 100
-    val decimalPart = absValue % 100
+    return BigInteger.valueOf(this).formatMoney(
+        currencyCode = currencyCode,
+        showDecimalsAlways = showDecimalsAlways,
+        symbol = symbol
+    )
+}
+
+/**
+ * Formatea un valor monetario almacenado en centavos (`BigInteger`) con precisión arbitraria,
+ * signo, símbolo propio de la divisa y separadores de miles/decimales (sin sufijo ISO).
+ */
+fun BigInteger.formatMoney(
+    currencyCode: String = "COP",
+    showDecimalsAlways: Boolean = false,
+    symbol: String? = null
+): String {
+    val isNegative = signum() < 0
+    val absValue = abs()
+    val divRem = absValue.divideAndRemainder(HUNDRED_CENTS)
+    val integerPart = divRem[0]
+    val decimalPart = divRem[1].toInt()
 
     val symbols = DecimalFormatSymbols(Locale("es", "CO")).apply {
         groupingSeparator = '.'
