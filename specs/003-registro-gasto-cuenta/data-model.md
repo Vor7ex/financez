@@ -30,6 +30,8 @@ El esquema de `FinanceZDatabase` (`version = 1`) permanece sin cambios ni migrac
 ### `RegisterExpenseUiState` (`ui/expense/RegisterExpenseViewModel.kt`)
 - `accounts: List<AccountEntity> = emptyList()`
 - `isLoadingAccounts: Boolean = true`
+- `baseCurrency: String = "COP"`
+- `today: LocalDate` (inyectado desde `todayProvider`)
 - `selectedAccountId: String? = null`
 - `amountInput: String = ""` (texto crudo sanitizado)
 - `concept: String = ""`
@@ -73,7 +75,7 @@ El esquema de `FinanceZDatabase` (`version = 1`) permanece sin cambios ni migrac
 - **Monto:** `AmountValidators.sanitizeAmountInput` (dígitos ASCII, primer `.` o `,`, hasta 2 decimales) + `AmountValidators.validatePositiveAmountToCents` (`> 0L` y `<= Long.MAX_VALUE / 100 - 100`).
 - **Concepto:** `TextValidators.notBlank` + `TextValidators.maxLength(80)` sobre `concept.trim()`.
 - **Nota:** Opcional; `TextValidators.maxLength(200)` sobre `note.trim()`, guardando `null` si está vacía.
-- **Fecha:** `ExpenseDateUtils.isValidExpenseDate(selectedDate, today)` (`!selectedDate.isAfter(today)`).
+- **Fecha:** `ExpenseDateUtils.isValidExpenseDate(selectedDate, today)` (`!selectedDate.isAfter(today)`); `updateDate(date)` ignora cualquier fecha futura manteniendo `selectedDate` intacta (no-op, sin campo `dateError`, dado que `DatePickerDialog` ya bloquea fechas futuras).
 - **Cuenta:** `selectedAccount != null`.
 - **Desbordamiento aritmético:** `BigInteger.valueOf(account.balance).subtract(BigInteger.valueOf(amountCents)) >= BigInteger.valueOf(Long.MIN_VALUE)`.
 

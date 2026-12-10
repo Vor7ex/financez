@@ -99,8 +99,8 @@ app/src/test/kotlin/com/personal/financez/
 ├── data/repository/
 │   └── MovementRepositoryTest.kt                 [NUEVO]
 └── ui/
-    ├── account/
-    │   └── ThousandSeparatorVisualTransformationTest.kt [MODIFICAR import]
+    ├── components/
+    │   └── ThousandSeparatorVisualTransformationTest.kt [MOVER desde ui/account/]
     ├── dashboard/
     │   └── DashboardViewModelTest.kt             [MODIFICAR]
     └── expense/

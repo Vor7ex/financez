@@ -43,7 +43,7 @@
     - `fun onAmountFocusLost()`
     - `fun updateConcept(concept: String)`
     - `fun onConceptFocusLost()`
-    - `fun updateDate(date: LocalDate)`
+    - `fun updateDate(date: LocalDate)` (ignora fechas futuras con `!isValidExpenseDate(date, today)` manteniendo la fecha válida anterior sin `dateError`)
     - `fun updateNote(note: String)`
     - `fun onNoteFocusLost()`
     - `fun onConfirmClick()`
@@ -58,7 +58,7 @@
 - **`DashboardNavGraph`:**
   - Navega a `NavRoutes.REGISTER_EXPENSE` desde `QuickActionFabMenu` (`QuickActionItem("Registrar gasto", onRegisterExpense)`), visible únicamente cuando `state is DashboardUiState.Success`.
   - Cierra el menú al tocar el scrim, cambiar de pestaña (`LaunchedEffect(currentTab)`) o pulsar atrás (`BackHandler`).
-  - Añade `96.dp` de padding inferior desplazable en `Patrimony` y `Cuentas` cuando el botón flotante está visible.
+  - Añade `96.dp` de padding inferior desplazable en `Patrimonio` y `Cuentas` cuando el botón flotante está visible.
 - **`DashboardViewModel`:**
   - `PatrimonySummary` calcula `bankSharePercent`, `cashSharePercent` y `distribution[*].sharePercent` exclusivamente sobre saldos positivos, exponiendo `hasPositiveComposition` y `hasPositiveAccounts`.
 - **`PatrimonyCompositionCard` y `AccountDistributionSection`:**
