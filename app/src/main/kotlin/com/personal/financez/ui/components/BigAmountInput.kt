@@ -1,4 +1,4 @@
-package com.personal.financez.ui.account.components
+package com.personal.financez.ui.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.clickable

@@ -22,8 +22,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,6 +44,8 @@ import com.personal.financez.ui.dashboard.components.EmptyNetWorthMessage
 import com.personal.financez.ui.dashboard.components.NetWorthHeroCard
 import com.personal.financez.ui.dashboard.components.NewAccountPlaceholderCard
 import com.personal.financez.ui.dashboard.components.PatrimonyCompositionCard
+import com.personal.financez.ui.dashboard.components.QuickActionFabMenu
+import com.personal.financez.ui.dashboard.components.QuickActionItem
 import com.personal.financez.ui.navigation.FeatureNavGraph
 import com.personal.financez.ui.navigation.NavRoutes
 import kotlinx.coroutines.launch
@@ -77,6 +81,9 @@ class DashboardNavGraph : FeatureNavGraph {
                 onSelectTab = { dashboardViewModel.selectTab(it) },
                 onAddAccount = {
                     navController.navigate(NavRoutes.CREATE_ACCOUNT)
+                },
+                onRegisterExpense = {
+                    navController.navigate(NavRoutes.REGISTER_EXPENSE)
                 }
             )
         }
@@ -88,8 +95,16 @@ private fun DashboardScreenHost(
     state: DashboardUiState,
     onSelectTab: (DashboardTab) -> Unit,
     onAddAccount: () -> Unit,
+    onRegisterExpense: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var isFabMenuExpanded by remember { mutableStateOf(false) }
+
+    LaunchedEffect(state is DashboardUiState.Success) {
+        if (state !is DashboardUiState.Success) {
+            isFabMenuExpanded = false
+        }
+    }
     when (state) {
         is DashboardUiState.Loading -> {
             Box(
@@ -122,14 +137,20 @@ private fun DashboardScreenHost(
             }
 
             val currentTab = if (pagerState.currentPage == 0) DashboardTab.PATRIMONIO else DashboardTab.CUENTAS
+            val bottomScrollPadding = if (state is DashboardUiState.Success) 96.dp else 24.dp
 
-            Column(
-                modifier = modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.background)
-                    .statusBarsPadding()
-                    .padding(horizontal = 20.dp, vertical = 16.dp)
-            ) {
+            LaunchedEffect(currentTab) {
+                isFabMenuExpanded = false
+            }
+
+            Box(modifier = modifier.fillMaxSize()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.background)
+                        .statusBarsPadding()
+                        .padding(horizontal = 20.dp, vertical = 16.dp)
+                ) {
                 DashboardTopBar(
                     selectedTab = currentTab,
                     pagerState = pagerState,
@@ -162,7 +183,7 @@ private fun DashboardScreenHost(
                                     .fillMaxSize()
                                     .verticalScroll(rememberScrollState())
                                     .navigationBarsPadding()
-                                    .padding(bottom = 24.dp)
+                                    .padding(bottom = bottomScrollPadding)
                             ) {
                                 NetWorthHeroCard(
                                     consolidatedNetWorth = netWorth,
@@ -190,7 +211,7 @@ private fun DashboardScreenHost(
 
                                         AccountDistributionSection(
                                             items = state.summary.distribution,
-                                            hasBalance = state.summary.hasPositiveBalance,
+                                            hasBalance = state.summary.hasPositiveAccounts,
                                             onViewAllAccounts = {
                                                 coroutineScope.launch {
                                                     pagerState.animateScrollToPage(1)
@@ -213,7 +234,7 @@ private fun DashboardScreenHost(
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .navigationBarsPadding(),
-                                contentPadding = PaddingValues(bottom = 24.dp),
+                                contentPadding = PaddingValues(bottom = bottomScrollPadding),
                                 horizontalArrangement = Arrangement.spacedBy(14.dp),
                                 verticalArrangement = Arrangement.spacedBy(14.dp)
                             ) {
@@ -229,6 +250,21 @@ private fun DashboardScreenHost(
                             }
                         }
                     }
+                }
+                }
+
+                if (state is DashboardUiState.Success) {
+                    QuickActionFabMenu(
+                        expanded = isFabMenuExpanded,
+                        onToggle = { isFabMenuExpanded = !isFabMenuExpanded },
+                        onDismiss = { isFabMenuExpanded = false },
+                        actions = listOf(
+                            QuickActionItem(
+                                label = "Registrar gasto",
+                                onClick = onRegisterExpense
+                            )
+                        )
+                    )
                 }
             }
         }

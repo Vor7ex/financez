@@ -23,8 +23,8 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.unit.dp
 import com.personal.financez.core.utils.CurrencyLoader
 import com.personal.financez.data.local.AccountType
-import com.personal.financez.ui.account.components.BigAmountInput
-import com.personal.financez.ui.account.components.FormItem
+import com.personal.financez.ui.components.BigAmountInput
+import com.personal.financez.ui.components.FormItem
 import com.personal.financez.ui.components.BottomConfirmationBar
 import com.personal.financez.ui.components.CurrencyCodeFlag
 import com.personal.financez.ui.components.PillSelector

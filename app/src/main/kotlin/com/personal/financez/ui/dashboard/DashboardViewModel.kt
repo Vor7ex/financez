@@ -37,6 +37,12 @@ data class PatrimonySummary(
 ) {
     val hasPositiveBalance: Boolean
         get() = totalBalance > BigInteger.ZERO
+
+    val hasPositiveComposition: Boolean
+        get() = bankBalance > BigInteger.ZERO || cashBalance > BigInteger.ZERO
+
+    val hasPositiveAccounts: Boolean
+        get() = distribution.any { it.account.balance > 0L }
 }
 
 sealed interface DashboardUiState {
@@ -113,8 +119,14 @@ class DashboardViewModel(
             .filter { it.type == AccountType.EFECTIVO }
             .fold(BigInteger.ZERO) { acc, account -> acc.add(BigInteger.valueOf(account.balance)) }
 
-        val bankShare = calculateSharePercent(bankBalance, totalBalance)
-        val cashShare = calculateSharePercent(cashBalance, totalBalance)
+        val positiveGroupTotal = bankBalance.coerceAtLeast(BigInteger.ZERO)
+            .add(cashBalance.coerceAtLeast(BigInteger.ZERO))
+        val bankShare = calculateSharePercent(bankBalance, positiveGroupTotal)
+        val cashShare = calculateSharePercent(cashBalance, positiveGroupTotal)
+
+        val positiveAccountsTotal = baseAccounts
+            .filter { it.balance > 0L }
+            .fold(BigInteger.ZERO) { acc, account -> acc.add(BigInteger.valueOf(account.balance)) }
 
         val distribution = baseAccounts
             .sortedWith(
@@ -122,7 +134,7 @@ class DashboardViewModel(
                     .thenBy { it.name.lowercase() }
             )
             .map { account ->
-                val share = calculateSharePercent(BigInteger.valueOf(account.balance), totalBalance)
+                val share = calculateSharePercent(BigInteger.valueOf(account.balance), positiveAccountsTotal)
                 AccountDistributionItem(account = account, sharePercent = share)
             }
 

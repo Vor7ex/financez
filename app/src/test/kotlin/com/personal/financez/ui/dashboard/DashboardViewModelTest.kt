@@ -231,6 +231,45 @@ class DashboardViewModelTest {
         assertEquals(">99,9%", summary.distribution[0].sharePercent.formatSharePercent())
         assertEquals("<0,1%", summary.distribution[1].sharePercent.formatSharePercent())
     }
+
+    @Test
+    fun patrimony_summary_handles_negative_and_mixed_balances_without_invalid_percentages() = runTest {
+        val mixedAccounts = listOf(
+            AccountEntity(id = "1", name = "Ahorros", type = AccountType.CUENTA_BANCARIA, balance = 60_000_00L, currency = "COP"),
+            AccountEntity(id = "2", name = "Corriente", type = AccountType.CUENTA_BANCARIA, balance = 40_000_00L, currency = "COP"),
+            AccountEntity(id = "3", name = "Efectivo", type = AccountType.EFECTIVO, balance = -150_000_00L, currency = "COP")
+        )
+        val mixedVm = DashboardViewModel(
+            accountRepository = FakeAccountRepository(mixedAccounts),
+            preferencesRepository = FakeUserPreferencesRepository(initialCurrency = "COP")
+        )
+        val mixedSummary = (mixedVm.uiState.value as DashboardUiState.Success).summary
+        assertEquals(BigInteger.valueOf(-50_000_00L), mixedSummary.totalBalance)
+        assertTrue(!mixedSummary.hasPositiveBalance)
+        assertTrue(mixedSummary.hasPositiveComposition)
+        assertTrue(mixedSummary.hasPositiveAccounts)
+        assertEquals(100.0, mixedSummary.bankSharePercent, 0.001)
+        assertEquals(0.0, mixedSummary.cashSharePercent, 0.001)
+        assertEquals(60.0, mixedSummary.distribution[0].sharePercent, 0.001)
+        assertEquals(40.0, mixedSummary.distribution[1].sharePercent, 0.001)
+        assertEquals(0.0, mixedSummary.distribution[2].sharePercent, 0.001)
+
+        val allNegativeAccounts = listOf(
+            AccountEntity(id = "1", name = "Ahorros", type = AccountType.CUENTA_BANCARIA, balance = -30_000_00L, currency = "COP"),
+            AccountEntity(id = "2", name = "Efectivo", type = AccountType.EFECTIVO, balance = -20_000_00L, currency = "COP")
+        )
+        val allNegVm = DashboardViewModel(
+            accountRepository = FakeAccountRepository(allNegativeAccounts),
+            preferencesRepository = FakeUserPreferencesRepository(initialCurrency = "COP")
+        )
+        val allNegSummary = (allNegVm.uiState.value as DashboardUiState.Success).summary
+        assertEquals(BigInteger.valueOf(-50_000_00L), allNegSummary.totalBalance)
+        assertTrue(!allNegSummary.hasPositiveComposition)
+        assertTrue(!allNegSummary.hasPositiveAccounts)
+        assertEquals(0.0, allNegSummary.bankSharePercent, 0.001)
+        assertEquals(0.0, allNegSummary.cashSharePercent, 0.001)
+        allNegSummary.distribution.forEach { assertEquals(0.0, it.sharePercent, 0.001) }
+    }
 }
 
 open class FakeAccountRepository(

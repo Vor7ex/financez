@@ -76,4 +76,25 @@ class AmountValidationTest {
         assertEquals(",5", AmountValidators.sanitizeAmountInput(",5"))
         assertEquals("99999999999999999999", AmountValidators.sanitizeAmountInput("99999999999999999999"))
     }
+
+    @Test
+    fun validatePositiveAmountToCents_rejects_empty_zero_negative_overflow_and_accepts_positive() {
+        listOf("", "   ", "0", "0.00", "0,0", ".", ",").forEach { invalid ->
+            val result = AmountValidators.validatePositiveAmountToCents(invalid, "El monto")
+            assertFalse("'$invalid' debe ser rechazado", result.isValid)
+            assertEquals("El monto debe ser mayor a cero", result.errorMessage)
+        }
+
+        val negative = AmountValidators.validatePositiveAmountToCents("-50", "El monto")
+        assertFalse(negative.isValid)
+
+        val overflow = AmountValidators.validatePositiveAmountToCents("999999999999999999999999", "El monto")
+        assertFalse(overflow.isValid)
+        assertEquals("El monto excede el límite permitido", overflow.errorMessage)
+
+        assertEquals(1L, AmountValidators.validatePositiveAmountToCents("0.01").cents)
+        assertEquals(50L, AmountValidators.validatePositiveAmountToCents(",5").cents)
+        assertEquals(2_500_000L, AmountValidators.validatePositiveAmountToCents("25000").cents)
+        assertEquals(150_050L, AmountValidators.validatePositiveAmountToCents("1500,50").cents)
+    }
 }

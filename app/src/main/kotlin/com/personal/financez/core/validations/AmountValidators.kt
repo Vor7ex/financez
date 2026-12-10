@@ -91,6 +91,32 @@ object AmountValidators {
     }
 
     /**
+     * Valida que la entrada represente un monto estrictamente mayor a cero (> 0)
+     * dentro de los límites permitidos y la convierte a centavos (Long).
+     */
+    fun validatePositiveAmountToCents(
+        input: String,
+        fieldName: String = "El monto"
+    ): AmountValidationResult {
+        val clean = input.trim().replace("$", "").replace(" ", "")
+        if (clean.isEmpty()) {
+            return AmountValidationResult(isValid = false, errorMessage = "$fieldName debe ser mayor a cero")
+        }
+
+        val parsed = validateAndParseToCents(
+            input = input,
+            allowNegative = false,
+            fieldName = fieldName
+        )
+        if (!parsed.isValid) return parsed
+
+        if ((parsed.cents ?: 0L) <= 0L) {
+            return AmountValidationResult(isValid = false, errorMessage = "$fieldName debe ser mayor a cero")
+        }
+        return parsed
+    }
+
+    /**
      * Formatea el texto crudo del usuario para visualización estética agregando separadores de miles ('.')
      * en la parte entera, preservando intacto el separador decimal y los decimales del usuario.
      */

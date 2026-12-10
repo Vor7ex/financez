@@ -1,7 +1,7 @@
-package com.personal.financez.ui.account
+package com.personal.financez.ui.components
 
 import androidx.compose.ui.text.AnnotatedString
-import com.personal.financez.ui.account.components.ThousandSeparatorVisualTransformation
+
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

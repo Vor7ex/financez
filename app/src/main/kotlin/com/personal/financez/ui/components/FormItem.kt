@@ -1,4 +1,4 @@
-package com.personal.financez.ui.account.components
+package com.personal.financez.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

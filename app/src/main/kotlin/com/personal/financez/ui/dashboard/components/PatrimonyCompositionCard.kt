@@ -43,7 +43,7 @@ fun PatrimonyCompositionCard(
     val colors = MaterialTheme.colorScheme
     val bankColor = colors.primary
     val cashColor = colors.onSurfaceVariant.copy(alpha = 0.55f)
-    val hasBalance = summary.hasPositiveBalance
+    val hasBalance = summary.hasPositiveComposition
 
     Column(
         modifier = modifier
