@@ -3,12 +3,16 @@ package com.personal.financez.ui.account.components
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -16,8 +20,11 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
@@ -38,6 +45,7 @@ fun BigAmountInput(
     onValueChange: (String) -> Unit,
     currencySymbol: String = "$",
     errorMessage: String? = null,
+    onFocusLost: () -> Unit = {},
     modifier: Modifier = Modifier,
     keyboardActions: KeyboardActions = KeyboardActions.Default
 ) {
@@ -45,7 +53,16 @@ fun BigAmountInput(
     val typography = MaterialTheme.typography
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
+    var hasBeenFocused by remember { mutableStateOf(false) }
     val visualTransformation = remember { ThousandSeparatorVisualTransformation() }
+
+    LaunchedEffect(isFocused) {
+        if (isFocused) {
+            hasBeenFocused = true
+        } else if (hasBeenFocused) {
+            onFocusLost()
+        }
+    }
 
     val lineColor by animateColorAsState(
         targetValue = when {
@@ -69,30 +86,51 @@ fun BigAmountInput(
             textStyle = typography.headlineMedium.copy(
                 fontWeight = FontWeight.Bold,
                 color = colors.onBackground,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Start
             ),
             singleLine = true,
             cursorBrush = SolidColor(colors.primary),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             keyboardActions = keyboardActions,
             interactionSource = interactionSource,
             visualTransformation = visualTransformation,
             decorationBox = { innerTextField ->
-                Box(
+                Row(
                     modifier = Modifier.fillMaxWidth(),
-                    contentAlignment = Alignment.Center
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
                 ) {
-                    if (value.isEmpty() && !isFocused) {
+                    if (currencySymbol.isNotBlank()) {
                         Text(
-                            text = "0",
+                            text = currencySymbol,
                             style = typography.headlineMedium.copy(
                                 fontWeight = FontWeight.Bold,
-                                color = colors.onSurfaceVariant.copy(alpha = 0.45f),
-                                textAlign = TextAlign.Center
+                                color = if (value.isEmpty() && !isFocused) {
+                                    colors.onSurfaceVariant.copy(alpha = 0.45f)
+                                } else {
+                                    colors.onSurfaceVariant
+                                }
                             )
                         )
+                        Spacer(modifier = Modifier.width(6.dp))
                     }
-                    innerTextField()
+
+                    Box(
+                        modifier = Modifier.widthIn(min = 24.dp),
+                        contentAlignment = Alignment.CenterStart
+                    ) {
+                        if (value.isEmpty() && !isFocused) {
+                            Text(
+                                text = "0",
+                                style = typography.headlineMedium.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    color = colors.onSurfaceVariant.copy(alpha = 0.45f),
+                                    textAlign = TextAlign.Start
+                                )
+                            )
+                        }
+                        innerTextField()
+                    }
                 }
             }
         )

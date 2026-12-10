@@ -17,16 +17,22 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun SettingsGearButton(
     onClick: () -> Unit,
+    enabled: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     IconButton(
         onClick = onClick,
+        enabled = enabled,
         modifier = modifier.size(44.dp)
     ) {
         Icon(
             imageVector = Icons.Default.Settings,
             contentDescription = "Configuración de la aplicación",
-            tint = MaterialTheme.colorScheme.onBackground,
+            tint = if (enabled) {
+                MaterialTheme.colorScheme.onBackground
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
+            },
             modifier = Modifier.size(24.dp)
         )
     }

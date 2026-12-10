@@ -31,7 +31,7 @@ interface InstitutionDao {
 
 @Dao
 interface AccountDao {
-    @Query("SELECT * FROM accounts ORDER BY name ASC")
+    @Query("SELECT * FROM accounts ORDER BY name COLLATE NOCASE ASC")
     fun observeAll(): Flow<List<AccountEntity>>
 
     @Query("SELECT * FROM accounts WHERE id = :id LIMIT 1")

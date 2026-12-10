@@ -20,7 +20,8 @@ fun DashboardTopBar(
     onTabSelected: (DashboardTab) -> Unit,
     onSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
-    pagerState: PagerState? = null
+    pagerState: PagerState? = null,
+    settingsEnabled: Boolean = false
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -35,7 +36,8 @@ fun DashboardTopBar(
         )
 
         SettingsGearButton(
-            onClick = onSettingsClick
+            onClick = onSettingsClick,
+            enabled = settingsEnabled
         )
     }
 }

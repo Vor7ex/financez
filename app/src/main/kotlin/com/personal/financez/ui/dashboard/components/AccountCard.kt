@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -55,13 +54,13 @@ fun AccountCard(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            // Fila superior: Tipo y distintivos (4x1000 / % E.A.)
+            // Fila superior: Tipo unificado y código ISO separado
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                val typeLabel = if (account.type == AccountType.EFECTIVO) "EFECTIVO" else "BANCO"
+                val typeLabel = if (account.type == AccountType.EFECTIVO) "EFECTIVO" else "BANCARIA"
                 Text(
                     text = typeLabel,
                     style = typography.labelSmall.copy(
@@ -71,19 +70,11 @@ fun AccountCard(
                     color = colors.primary
                 )
 
-                if (account.annualEffectiveRate != null && account.annualEffectiveRate > 0.0) {
-                    Text(
-                        text = "${account.annualEffectiveRate}% EA",
-                        style = typography.labelSmall.copy(fontWeight = FontWeight.Medium),
-                        color = colors.onSurfaceVariant
-                    )
-                } else if (account.isGmfExempt) {
-                    Text(
-                        text = "4x1000",
-                        style = typography.labelSmall.copy(fontWeight = FontWeight.Medium),
-                        color = colors.onSurfaceVariant
-                    )
-                }
+                Text(
+                    text = account.currency,
+                    style = typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                    color = colors.onSurfaceVariant
+                )
             }
 
             Spacer(modifier = Modifier.weight(1f))

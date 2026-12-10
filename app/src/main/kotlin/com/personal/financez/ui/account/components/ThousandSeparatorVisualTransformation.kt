@@ -59,13 +59,18 @@ class ThousandSeparatorVisualTransformation : VisualTransformation {
 
         // transformedToOriginal: para cada índice en formattedText, a qué índice en originalText corresponde
         val transformedToOriginal = IntArray(formattedText.length + 1)
+        val dotPositions = mutableSetOf<Int>()
+        for (i in 0 until formattedIntegerBuilder.length) {
+            if (formattedIntegerBuilder[i] == '.') {
+                dotPositions.add(i)
+            }
+        }
         var origIndex = 0
         for (i in 0..formattedText.length) {
-            // Encuentra el mayor índice original que sea menor o igual
-            while (origIndex < originalText.length && originalToTransformed[origIndex + 1] <= i) {
+            transformedToOriginal[i] = origIndex
+            if (i < formattedText.length && i !in dotPositions && origIndex < originalText.length) {
                 origIndex++
             }
-            transformedToOriginal[i] = origIndex
         }
 
         val offsetMapping = object : OffsetMapping {

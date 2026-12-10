@@ -4,9 +4,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -94,7 +96,11 @@ private fun DashboardScreenHost(
         }
 
         is DashboardUiState.Empty, is DashboardUiState.Success -> {
-            val initialTab = if (state is DashboardUiState.Success) state.selectedTab else DashboardTab.PATRIMONIO
+            val initialTab = when (state) {
+                is DashboardUiState.Success -> state.selectedTab
+                is DashboardUiState.Empty -> state.selectedTab
+                else -> DashboardTab.PATRIMONIO
+            }
             val baseCurrency = if (state is DashboardUiState.Success) state.baseCurrency else (state as DashboardUiState.Empty).baseCurrency
             val netWorth = if (state is DashboardUiState.Success) state.consolidatedNetWorth else 0L
 
@@ -131,7 +137,8 @@ private fun DashboardScreenHost(
                     },
                     onSettingsClick = {
                         // Navegación hacia Ajustes en historia posterior
-                    }
+                    },
+                    settingsEnabled = false
                 )
 
                 Spacer(modifier = Modifier.height(24.dp))
@@ -153,7 +160,7 @@ private fun DashboardScreenHost(
                                     baseCurrency = baseCurrency
                                 )
 
-                                if (netWorth == 0L) {
+                                if (state is DashboardUiState.Empty) {
                                     Spacer(modifier = Modifier.height(18.dp))
 
                                     EmptyNetWorthMessage(
@@ -175,7 +182,9 @@ private fun DashboardScreenHost(
                                 columns = GridCells.Fixed(2),
                                 modifier = Modifier
                                     .fillMaxSize()
+                                    .navigationBarsPadding()
                                     .padding(start = 12.dp),
+                                contentPadding = PaddingValues(bottom = 24.dp),
                                 horizontalArrangement = Arrangement.spacedBy(14.dp),
                                 verticalArrangement = Arrangement.spacedBy(14.dp)
                             ) {

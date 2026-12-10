@@ -22,7 +22,7 @@
 
 **Propósito**: Confirmar línea base limpia antes de modificar código.
 
-- [ ] T001 Verificar baseline actual de compilación y pruebas ejecutando `.\gradlew.bat testDebugUnitTest` desde la raíz del repositorio
+- [X] T001 Verificar baseline actual de compilación y pruebas ejecutando `.\gradlew.bat testDebugUnitTest` desde la raíz del repositorio
 
 ---
 
@@ -32,11 +32,11 @@
 
 **⚠️ CRÍTICO**: Ninguna fase de historia de usuario comienza hasta completar esta fase.
 
-- [ ] T002 [P] Implementar `AmountValidators.sanitizeAmountInput(input: String): String` conforme a `data-model.md` (`CreateAccountUiState.balanceInput`, `AccountEntity.balance`) y `contracts/account-dashboard-contract.md` en `app/src/main/kotlin/com/personal/financez/core/validations/AmountValidators.kt`
-- [ ] T003 [P] Actualizar `AccountDao.observeAll()` a `ORDER BY name COLLATE NOCASE ASC` conforme a `data-model.md` (`AccountEntity.name`) en `app/src/main/kotlin/com/personal/financez/data/local/Daos.kt`
-- [ ] T004 [P] Actualizar `AccountRepository` y `DefaultAccountRepository` eliminando la obligatoriedad de `AccountEntity.institutionId` en `createAccount` y filtrando `observeConsolidatedNetWorth(currency: String)` por `AccountEntity.currency` y `AccountEntity.balance` conforme a `data-model.md` y `contracts/account-dashboard-contract.md` en `app/src/main/kotlin/com/personal/financez/data/repository/AccountRepository.kt`
-- [ ] T005 Actualizar `DashboardUiState` y `DashboardViewModel` para modelar `DashboardUiState.Loading`, `DashboardUiState.Empty` (`DashboardUiState.Empty.baseCurrency`, `DashboardUiState.Empty.selectedTab`), `DashboardUiState.Success` (`DashboardUiState.Success.accounts`, `DashboardUiState.Success.consolidatedNetWorth`, `DashboardUiState.Success.baseCurrency`, `DashboardUiState.Success.selectedTab`) y `DashboardTab` conforme a `data-model.md`, filtrando `observeConsolidatedNetWorth(currency)` por moneda base con `flatMapLatest` en `app/src/main/kotlin/com/personal/financez/ui/dashboard/DashboardViewModel.kt`
-- [ ] T006 Actualizar `AccountRepositoryTest` (creación de cuenta bancaria sin institución y consolidado filtrado por moneda) y adaptar `FakeAccountRepository.observeConsolidatedNetWorth(currency)` en `app/src/test/kotlin/com/personal/financez/data/repository/AccountRepositoryTest.kt` y `app/src/test/kotlin/com/personal/financez/ui/dashboard/DashboardViewModelTest.kt`
+- [X] T002 [P] Implementar `AmountValidators.sanitizeAmountInput(input: String): String` conforme a `data-model.md` (`CreateAccountUiState.balanceInput`, `AccountEntity.balance`) y `contracts/account-dashboard-contract.md` en `app/src/main/kotlin/com/personal/financez/core/validations/AmountValidators.kt`
+- [X] T003 [P] Actualizar `AccountDao.observeAll()` a `ORDER BY name COLLATE NOCASE ASC` conforme a `data-model.md` (`AccountEntity.name`) en `app/src/main/kotlin/com/personal/financez/data/local/Daos.kt`
+- [X] T004 [P] Actualizar `AccountRepository` y `DefaultAccountRepository` eliminando la obligatoriedad de `AccountEntity.institutionId` en `createAccount` y filtrando `observeConsolidatedNetWorth(currency: String)` por `AccountEntity.currency` y `AccountEntity.balance` conforme a `data-model.md` y `contracts/account-dashboard-contract.md` en `app/src/main/kotlin/com/personal/financez/data/repository/AccountRepository.kt`
+- [X] T005 Actualizar `DashboardUiState` y `DashboardViewModel` para modelar `DashboardUiState.Loading`, `DashboardUiState.Empty` (`DashboardUiState.Empty.baseCurrency`, `DashboardUiState.Empty.selectedTab`), `DashboardUiState.Success` (`DashboardUiState.Success.accounts`, `DashboardUiState.Success.consolidatedNetWorth`, `DashboardUiState.Success.baseCurrency`, `DashboardUiState.Success.selectedTab`) y `DashboardTab` conforme a `data-model.md`, filtrando `observeConsolidatedNetWorth(currency)` por moneda base con `flatMapLatest` en `app/src/main/kotlin/com/personal/financez/ui/dashboard/DashboardViewModel.kt`
+- [X] T006 Actualizar `AccountRepositoryTest` (creación de cuenta bancaria sin institución y consolidado filtrado por moneda) y adaptar `FakeAccountRepository.observeConsolidatedNetWorth(currency)` en `app/src/test/kotlin/com/personal/financez/data/repository/AccountRepositoryTest.kt` y `app/src/test/kotlin/com/personal/financez/ui/dashboard/DashboardViewModelTest.kt`
 
 **Checkpoint**: Base de validaciones, repositorio y estado del panel principal lista para todas las historias.
 
@@ -50,16 +50,16 @@
 
 ### Pruebas para Historia de Usuario 1
 
-- [ ] T007 [P] [US1] Ampliar pruebas unitarias para `AmountValidators.sanitizeAmountInput` (dígitos, separador único punto/coma, máximo 2 decimales, descarte de letras, signo negativo y separadores extra) y validación de desbordamiento en `app/src/test/kotlin/com/personal/financez/core/validations/AmountValidationTest.kt`
-- [ ] T008 [P] [US1] Crear pruebas unitarias para `ThousandSeparatorVisualTransformation` verificando formato de miles/coma decimal y mapeo bidireccional de `OffsetMapping` en `app/src/test/kotlin/com/personal/financez/ui/account/ThousandSeparatorVisualTransformationTest.kt`
-- [ ] T009 [P] [US1] Actualizar y ampliar `CreateAccountViewModelTest` cubriendo herencia de moneda base, validación `onNameFocusLost`/`onBalanceFocusLost`, limpieza en vivo, `canSubmit`, nombres repetidos, saldo vacío (`0L`), bloqueo de doble envío, recuperación ante error de persistencia y emisión de `dismissEvent` en `app/src/test/kotlin/com/personal/financez/ui/account/CreateAccountViewModelTest.kt`
+- [X] T007 [P] [US1] Ampliar pruebas unitarias para `AmountValidators.sanitizeAmountInput` (dígitos, separador único punto/coma, máximo 2 decimales, descarte de letras, signo negativo y separadores extra) y validación de desbordamiento en `app/src/test/kotlin/com/personal/financez/core/validations/AmountValidationTest.kt`
+- [X] T008 [P] [US1] Crear pruebas unitarias para `ThousandSeparatorVisualTransformation` verificando formato de miles/coma decimal y mapeo bidireccional de `OffsetMapping` en `app/src/test/kotlin/com/personal/financez/ui/account/ThousandSeparatorVisualTransformationTest.kt`
+- [X] T009 [P] [US1] Actualizar y ampliar `CreateAccountViewModelTest` cubriendo herencia de moneda base, validación `onNameFocusLost`/`onBalanceFocusLost`, limpieza en vivo, `canSubmit`, nombres repetidos, saldo vacío (`0L`), bloqueo de doble envío, recuperación ante error de persistencia y emisión de `dismissEvent` en `app/src/test/kotlin/com/personal/financez/ui/account/CreateAccountViewModelTest.kt`
 
 ### Implementación para Historia de Usuario 1
 
-- [ ] T010 [US1] Refactorizar `CreateAccountUiState` y `CreateAccountViewModel` conforme a `data-model.md` (`CreateAccountUiState.name`, `CreateAccountUiState.type`, `CreateAccountUiState.balanceInput`, `CreateAccountUiState.currency`, `CreateAccountUiState.nameTouched`, `CreateAccountUiState.balanceTouched`, `CreateAccountUiState.nameError`, `CreateAccountUiState.balanceError`, `CreateAccountUiState.submitError`, `CreateAccountUiState.isSubmitting`, `CreateAccountUiState.isFormValid`, `CreateAccountUiState.canSubmit`, `AccountType`, `AccountEntity.id`, `AccountEntity.name`, `AccountEntity.type`, `AccountEntity.balance`, `AccountEntity.currency`, `AccountEntity.institutionId`, `AccountEntity.isGmfExempt`, `AccountEntity.annualEffectiveRate`) y `contracts/account-dashboard-contract.md` en `app/src/main/kotlin/com/personal/financez/ui/account/CreateAccountViewModel.kt`
-- [ ] T011 [P] [US1] Actualizar `BigAmountInput` para usar `KeyboardType.Decimal`, exponer `onFocusLost: () -> Unit = {}` (disparado internamente cuando `isFocused` transiciona de `true` a `false`), renderizar `currencySymbol` junto al monto dentro de `decorationBox` con ancho mínimo de cursor y verificar robustez de `ThousandSeparatorVisualTransformation` en `app/src/main/kotlin/com/personal/financez/ui/account/components/BigAmountInput.kt` y `app/src/main/kotlin/com/personal/financez/ui/account/components/ThousandSeparatorVisualTransformation.kt`
-- [ ] T012 [US1] Actualizar `CreateAccountScreen` para limitar el formulario a los campos generales con placeholder `"Ej. Billetera o alcancía"` en `Efectivo`, mostrar moneda base no editable con `CurrencyCodeFlag(currencyCode = state.currency, onClick = null)` retirando `CurrencyCatalogSheet` de esta pantalla, pasar `currencySymbol` y `onFocusLost = onBalanceFocusLost` a `BigAmountInput`, rastrear `hasBeenFocused` en el `TextField` del nombre para disparar `onNameFocusLost` solo al perder foco real y añadir `BottomConfirmationBar` fija (`"Crear cuenta"`, `enabled = state.canSubmit`, `errorMessage = state.submitError`) con `.imePadding()` en `app/src/main/kotlin/com/personal/financez/ui/account/CreateAccountScreen.kt`
-- [ ] T013 [US1] Actualizar `CreateAccountNavGraph` para conectar callbacks de foco y confirmación (`onNameFocusLost`, `onBalanceFocusLost`, `onConfirmClick`) y recolectar `viewModel.dismissEvent` en `LaunchedEffect(viewModel)` ejecutando `navController.popBackStack()` en `app/src/main/kotlin/com/personal/financez/ui/account/CreateAccountNavGraph.kt`
+- [X] T010 [US1] Refactorizar `CreateAccountUiState` y `CreateAccountViewModel` conforme a `data-model.md` (`CreateAccountUiState.name`, `CreateAccountUiState.type`, `CreateAccountUiState.balanceInput`, `CreateAccountUiState.currency`, `CreateAccountUiState.nameTouched`, `CreateAccountUiState.balanceTouched`, `CreateAccountUiState.nameError`, `CreateAccountUiState.balanceError`, `CreateAccountUiState.submitError`, `CreateAccountUiState.isSubmitting`, `CreateAccountUiState.isFormValid`, `CreateAccountUiState.canSubmit`, `AccountType`, `AccountEntity.id`, `AccountEntity.name`, `AccountEntity.type`, `AccountEntity.balance`, `AccountEntity.currency`, `AccountEntity.institutionId`, `AccountEntity.isGmfExempt`, `AccountEntity.annualEffectiveRate`) y `contracts/account-dashboard-contract.md` en `app/src/main/kotlin/com/personal/financez/ui/account/CreateAccountViewModel.kt`
+- [X] T011 [P] [US1] Actualizar `BigAmountInput` para usar `KeyboardType.Decimal`, exponer `onFocusLost: () -> Unit = {}` (disparado internamente cuando `isFocused` transiciona de `true` a `false`), renderizar `currencySymbol` junto al monto dentro de `decorationBox` con ancho mínimo de cursor y verificar robustez de `ThousandSeparatorVisualTransformation` en `app/src/main/kotlin/com/personal/financez/ui/account/components/BigAmountInput.kt` y `app/src/main/kotlin/com/personal/financez/ui/account/components/ThousandSeparatorVisualTransformation.kt`
+- [X] T012 [US1] Actualizar `CreateAccountScreen` para limitar el formulario a los campos generales con placeholder `"Ej. Billetera o alcancía"` en `Efectivo`, mostrar moneda base no editable con `CurrencyCodeFlag(currencyCode = state.currency, onClick = null)` retirando `CurrencyCatalogSheet` de esta pantalla, pasar `currencySymbol` y `onFocusLost = onBalanceFocusLost` a `BigAmountInput`, rastrear `hasBeenFocused` en el `TextField` del nombre para disparar `onNameFocusLost` solo al perder foco real y añadir `BottomConfirmationBar` fija (`"Crear cuenta"`, `enabled = state.canSubmit`, `errorMessage = state.submitError`) con `.imePadding()` en `app/src/main/kotlin/com/personal/financez/ui/account/CreateAccountScreen.kt`
+- [X] T013 [US1] Actualizar `CreateAccountNavGraph` para conectar callbacks de foco y confirmación (`onNameFocusLost`, `onBalanceFocusLost`, `onConfirmClick`) y recolectar `viewModel.dismissEvent` en `LaunchedEffect(viewModel)` ejecutando `navController.popBackStack()` en `app/src/main/kotlin/com/personal/financez/ui/account/CreateAccountNavGraph.kt`
 
 **Checkpoint**: Historia de Usuario 1 funcional y comprobable de forma independiente (MVP).
 
@@ -73,13 +73,13 @@
 
 ### Pruebas para Historia de Usuario 2
 
-- [ ] T014 [P] [US2] Ampliar `DashboardViewModelTest` cubriendo consolidado patrimonial filtrado exclusivamente por `baseCurrency`, cuentas con nombres repetidos y estado `Success` con cuentas en saldo `0L` en `app/src/test/kotlin/com/personal/financez/ui/dashboard/DashboardViewModelTest.kt`
+- [X] T014 [P] [US2] Ampliar `DashboardViewModelTest` cubriendo consolidado patrimonial filtrado exclusivamente por `baseCurrency`, cuentas con nombres repetidos y estado `Success` con cuentas en saldo `0L` en `app/src/test/kotlin/com/personal/financez/ui/dashboard/DashboardViewModelTest.kt`
 
 ### Implementación para Historia de Usuario 2
 
-- [ ] T015 [P] [US2] Actualizar `NetWorthHeroCard` para mostrar `baseCurrency` como etiqueta ISO separada junto al encabezado `"Patrimonio total"` manteniendo `consolidatedNetWorth.formatMoney(baseCurrency)` sin sufijo ISO y con control de una línea (`maxLines = 1`, `TextOverflow.Ellipsis`) en `app/src/main/kotlin/com/personal/financez/ui/dashboard/components/NetWorthHeroCard.kt`
-- [ ] T016 [P] [US2] Actualizar `AccountCard` para unificar etiquetas a `"BANCARIA"` y `"EFECTIVO"` según `AccountType` (`data-model.md`), mostrar `AccountEntity.currency` en etiqueta ISO separada en la esquina superior derecha y retirar los distintivos diferidos `4x1000` y `% EA` en `app/src/main/kotlin/com/personal/financez/ui/dashboard/components/AccountCard.kt`
-- [ ] T017 [P] [US2] Actualizar `SettingsGearButton` y `DashboardTopBar` agregando `enabled: Boolean = false` y `settingsEnabled: Boolean = false` con tinte `MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)` en `app/src/main/kotlin/com/personal/financez/ui/dashboard/components/SettingsGearButton.kt` y `app/src/main/kotlin/com/personal/financez/ui/dashboard/components/DashboardTopBar.kt`
+- [X] T015 [P] [US2] Actualizar `NetWorthHeroCard` para mostrar `baseCurrency` como etiqueta ISO separada junto al encabezado `"Patrimonio total"` manteniendo `consolidatedNetWorth.formatMoney(baseCurrency)` sin sufijo ISO y con control de una línea (`maxLines = 1`, `TextOverflow.Ellipsis`) en `app/src/main/kotlin/com/personal/financez/ui/dashboard/components/NetWorthHeroCard.kt`
+- [X] T016 [P] [US2] Actualizar `AccountCard` para unificar etiquetas a `"BANCARIA"` y `"EFECTIVO"` según `AccountType` (`data-model.md`), mostrar `AccountEntity.currency` en etiqueta ISO separada en la esquina superior derecha y retirar los distintivos diferidos `4x1000` y `% EA` en `app/src/main/kotlin/com/personal/financez/ui/dashboard/components/AccountCard.kt`
+- [X] T017 [P] [US2] Actualizar `SettingsGearButton` y `DashboardTopBar` agregando `enabled: Boolean = false` y `settingsEnabled: Boolean = false` con tinte `MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)` en `app/src/main/kotlin/com/personal/financez/ui/dashboard/components/SettingsGearButton.kt` y `app/src/main/kotlin/com/personal/financez/ui/dashboard/components/DashboardTopBar.kt`
 
 **Checkpoint**: Historias P1 (US1 y US2) completamente integradas y comprobables de forma independiente.
 
@@ -93,11 +93,11 @@
 
 ### Pruebas para Historia de Usuario 3
 
-- [ ] T018 [US3] Agregar pruebas unitarias en `DashboardViewModelTest` verificando preservación de `selectedTab` en `DashboardUiState.Empty` y transición de `Empty` a `Success` tras registrar una cuenta con saldo `0L` en `app/src/test/kotlin/com/personal/financez/ui/dashboard/DashboardViewModelTest.kt`
+- [X] T018 [US3] Agregar pruebas unitarias en `DashboardViewModelTest` verificando preservación de `selectedTab` en `DashboardUiState.Empty` y transición de `Empty` a `Success` tras registrar una cuenta con saldo `0L` en `app/src/test/kotlin/com/personal/financez/ui/dashboard/DashboardViewModelTest.kt`
 
 ### Implementación para Historia de Usuario 3
 
-- [ ] T019 [US3] Actualizar `DashboardNavGraph` (`DashboardScreenHost`) para leer `initialTab` tanto de `DashboardUiState.Empty` como de `DashboardUiState.Success`, renderizar `EmptyNetWorthMessage` únicamente cuando `state is DashboardUiState.Empty`, pasar `settingsEnabled = false` a `DashboardTopBar` y añadir `navigationBarsPadding()`/`contentPadding` a la cuadrícula en `app/src/main/kotlin/com/personal/financez/ui/dashboard/DashboardNavGraph.kt`
+- [X] T019 [US3] Actualizar `DashboardNavGraph` (`DashboardScreenHost`) para leer `initialTab` tanto de `DashboardUiState.Empty` como de `DashboardUiState.Success`, renderizar `EmptyNetWorthMessage` únicamente cuando `state is DashboardUiState.Empty`, pasar `settingsEnabled = false` a `DashboardTopBar` y añadir `navigationBarsPadding()`/`contentPadding` a la cuadrícula en `app/src/main/kotlin/com/personal/financez/ui/dashboard/DashboardNavGraph.kt`
 
 **Checkpoint**: Todas las historias (US1, US2 y US3) integradas y comprobables independientemente.
 
@@ -107,8 +107,8 @@
 
 **Propósito**: Limpieza final, verificación de tokens Material 3, preservación de componentes compartidos y ejecución completa de pruebas.
 
-- [ ] T020 Auditar archivos modificados eliminando imports sin usar, verificando que `CurrencyCatalogSheet.kt` y `CurrencyCodeFlag.kt` en `app/src/main/kotlin/com/personal/financez/ui/components/` se conservan intactos y que todos los componentes usan exclusivamente tokens de `MaterialTheme`
-- [ ] T021 Ejecutar `.\gradlew.bat testDebugUnitTest` desde la raíz del repositorio confirmando `BUILD SUCCESSFUL` y validar cobertura frente a `specs/002-registro-cuenta-patrimonio/quickstart.md`
+- [X] T020 Auditar archivos modificados eliminando imports sin usar, verificando que `CurrencyCatalogSheet.kt` y `CurrencyCodeFlag.kt` en `app/src/main/kotlin/com/personal/financez/ui/components/` se conservan intactos y que todos los componentes usan exclusivamente tokens de `MaterialTheme`
+- [X] T021 Ejecutar `.\gradlew.bat testDebugUnitTest` desde la raíz del repositorio confirmando `BUILD SUCCESSFUL` y validar cobertura frente a `specs/002-registro-cuenta-patrimonio/quickstart.md`
 
 ---
 

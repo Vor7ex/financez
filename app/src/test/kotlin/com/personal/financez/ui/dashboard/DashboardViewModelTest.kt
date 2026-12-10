@@ -96,9 +96,47 @@ class DashboardViewModelTest {
         val netWorthTabState = viewModel.uiState.value as DashboardUiState.Success
         assertEquals(DashboardTab.PATRIMONIO, netWorthTabState.selectedTab)
     }
+
+    @Test
+    fun consolidated_net_worth_filters_by_base_currency_and_supports_zero_balance_and_duplicate_names() = runTest {
+        val initialAccounts = listOf(
+            AccountEntity(id = "1", name = "Ahorros", type = AccountType.CUENTA_BANCARIA, balance = 0L, currency = "COP"),
+            AccountEntity(id = "2", name = "Ahorros", type = AccountType.EFECTIVO, balance = 100_000_00L, currency = "COP"),
+            AccountEntity(id = "3", name = "Extranjera", type = AccountType.CUENTA_BANCARIA, balance = 500_00L, currency = "USD")
+        )
+        val fakeAccountRepo = FakeAccountRepository(initialAccounts = initialAccounts)
+        val fakePrefsRepo = FakeUserPreferencesRepository(initialCurrency = "COP")
+
+        val viewModel = DashboardViewModel(fakeAccountRepo, fakePrefsRepo)
+
+        val state = viewModel.uiState.value as DashboardUiState.Success
+        assertEquals(3, state.accounts.size)
+        assertEquals(100_000_00L, state.consolidatedNetWorth)
+        assertEquals("COP", state.baseCurrency)
+    }
+
+    @Test
+    fun empty_state_preserves_selected_tab_and_transitions_to_success_on_zero_balance_account() = runTest {
+        val fakeAccountRepo = FakeAccountRepository(initialAccounts = emptyList())
+        val fakePrefsRepo = FakeUserPreferencesRepository(initialCurrency = "COP")
+
+        val viewModel = DashboardViewModel(fakeAccountRepo, fakePrefsRepo)
+        viewModel.selectTab(DashboardTab.CUENTAS)
+
+        val emptyState = viewModel.uiState.value as DashboardUiState.Empty
+        assertEquals(DashboardTab.CUENTAS, emptyState.selectedTab)
+
+        fakeAccountRepo.createAccount(
+            AccountEntity(id = "1", name = "Billetera", type = AccountType.EFECTIVO, balance = 0L, currency = "COP")
+        )
+
+        val successState = viewModel.uiState.value as DashboardUiState.Success
+        assertEquals(DashboardTab.CUENTAS, successState.selectedTab)
+        assertEquals(0L, successState.consolidatedNetWorth)
+    }
 }
 
-class FakeAccountRepository(
+open class FakeAccountRepository(
     initialAccounts: List<AccountEntity> = emptyList()
 ) : AccountRepository {
     private val accountsFlow = MutableStateFlow(initialAccounts)
@@ -110,8 +148,12 @@ class FakeAccountRepository(
 
     override fun observeAccounts(): Flow<List<AccountEntity>> = accountsFlow
 
-    override fun observeConsolidatedNetWorth(): Flow<Long> {
-        return accountsFlow.map { accounts -> accounts.sumOf { it.balance } }
+    override fun observeConsolidatedNetWorth(currency: String): Flow<Long> {
+        return accountsFlow.map { accounts ->
+            accounts
+                .filter { it.currency.equals(currency, ignoreCase = true) }
+                .sumOf { it.balance }
+        }
     }
 
     override suspend fun getAccountById(id: String): AccountEntity? {

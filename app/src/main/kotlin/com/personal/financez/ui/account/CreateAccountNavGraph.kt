@@ -1,6 +1,7 @@
 package com.personal.financez.ui.account
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -38,12 +39,20 @@ class CreateAccountNavGraph : FeatureNavGraph {
 
             val state by viewModel.uiState.collectAsStateWithLifecycle()
 
+            LaunchedEffect(viewModel) {
+                viewModel.dismissEvent.collect {
+                    navController.popBackStack()
+                }
+            }
+
             CreateAccountScreen(
                 state = state,
                 onNameChange = viewModel::updateName,
+                onNameFocusLost = viewModel::onNameFocusLost,
                 onTypeChange = viewModel::updateType,
                 onBalanceChange = viewModel::updateBalance,
-                onCurrencyChange = viewModel::updateCurrency,
+                onBalanceFocusLost = viewModel::onBalanceFocusLost,
+                onConfirm = viewModel::onConfirmClick,
                 onNavigateBack = { navController.popBackStack() }
             )
         }

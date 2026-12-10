@@ -1,10 +1,13 @@
 package com.personal.financez.ui.account
 
+import com.personal.financez.data.local.AccountEntity
 import com.personal.financez.data.local.AccountType
 import com.personal.financez.ui.dashboard.FakeAccountRepository
 import com.personal.financez.ui.onboarding.FakeUserPreferencesRepository
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -36,112 +39,122 @@ class CreateAccountViewModelTest {
     }
 
     @Test
-    fun submitting_bank_account_succeeds_without_institution() = runTest {
+    fun initial_state_inherits_base_currency_and_disables_submit_until_valid() = runTest {
         val fakeRepo = FakeAccountRepository()
-        val fakePrefs = FakeUserPreferencesRepository(initialCurrency = "COP")
-        val viewModel = CreateAccountViewModel(
-            accountRepository = fakeRepo,
-            preferencesRepository = fakePrefs
-        )
+        val fakePrefs = FakeUserPreferencesRepository(initialCurrency = "USD")
+        val viewModel = CreateAccountViewModel(fakeRepo, fakePrefs)
 
-        viewModel.updateName("Mi Cuenta de Ahorros")
-        viewModel.updateType(AccountType.CUENTA_BANCARIA)
-        viewModel.selectInstitution(null)
-
-        val success = viewModel.submit()
-
-        assertTrue("El envío debe tener éxito incluso sin institución", success)
-        assertNull("No debe registrar un error de institución", viewModel.uiState.value.institutionError)
-        val accounts = fakeRepo.observeAccounts().first()
-        assertEquals(1, accounts.size)
-        assertEquals("Mi Cuenta de Ahorros", accounts.first().name)
-        assertNull(accounts.first().institutionId)
+        val state = viewModel.uiState.value
+        assertEquals("USD", state.currency)
+        assertFalse(state.canSubmit)
+        assertNull(state.nameError)
+        assertNull(state.balanceError)
     }
 
     @Test
-    fun submitting_account_fails_when_name_is_blank() = runTest {
+    fun name_validation_triggers_on_focus_lost_and_clears_when_corrected() = runTest {
         val fakeRepo = FakeAccountRepository()
         val fakePrefs = FakeUserPreferencesRepository(initialCurrency = "COP")
-        val viewModel = CreateAccountViewModel(
-            accountRepository = fakeRepo,
-            preferencesRepository = fakePrefs
-        )
+        val viewModel = CreateAccountViewModel(fakeRepo, fakePrefs)
 
         viewModel.updateName("   ")
-        viewModel.updateType(AccountType.EFECTIVO)
+        assertNull("No debe mostrar error antes de perder el foco", viewModel.uiState.value.nameError)
 
-        val success = viewModel.submit()
+        viewModel.onNameFocusLost()
+        assertNotNull("Debe mostrar error al perder foco con nombre vacío", viewModel.uiState.value.nameError)
+        assertFalse(viewModel.uiState.value.canSubmit)
 
-        assertFalse("El envío debe fallar si el nombre está en blanco", success)
-        assertNotNull("Debe registrar error de nombre", viewModel.uiState.value.nameError)
-        assertEquals(0, fakeRepo.observeAccounts().first().size)
+        viewModel.updateName("Billetera")
+        assertNull("Debe limpiar el error en vivo al corregir", viewModel.uiState.value.nameError)
+        assertTrue(viewModel.uiState.value.canSubmit)
     }
 
     @Test
-    fun submitting_cash_account_succeeds_without_institution_and_signals_dismiss() = runTest {
+    fun update_balance_sanitizes_invalid_chars_in_live_input() = runTest {
         val fakeRepo = FakeAccountRepository()
         val fakePrefs = FakeUserPreferencesRepository(initialCurrency = "COP")
-        val viewModel = CreateAccountViewModel(
-            accountRepository = fakeRepo,
-            preferencesRepository = fakePrefs
-        )
+        val viewModel = CreateAccountViewModel(fakeRepo, fakePrefs)
 
-        viewModel.updateName("Billetera Efectivo")
-        viewModel.updateType(AccountType.EFECTIVO)
-        viewModel.updateBalance("150000") // $150.000 COP
-
-        val success = viewModel.submit()
-
-        assertTrue("Cuenta de efectivo válida debe crearse exitosamente", success)
-        val accounts = fakeRepo.observeAccounts().first()
-        assertEquals(1, accounts.size)
-        val created = accounts.first()
-        assertEquals("Billetera Efectivo", created.name)
-        assertEquals(AccountType.EFECTIVO, created.type)
-        assertNull(created.institutionId)
-        assertEquals(150_000_00L, created.balance)
-        assertEquals("COP", created.currency) // Usa la moneda base por defecto
-        assertFalse(created.isGmfExempt) // Valor por defecto en opcional
-        assertNull(created.annualEffectiveRate) // Valor por defecto en opcional
+        viewModel.updateBalance("-12a50.509")
+        assertEquals("1250.50", viewModel.uiState.value.balanceInput)
+        assertNull(viewModel.uiState.value.balanceError)
     }
 
     @Test
-    fun submitting_account_with_all_optional_fields_persists_expected_attributes() = runTest {
+    fun submitting_bank_and_cash_accounts_with_empty_balance_or_duplicate_names_succeeds() = runTest {
         val fakeRepo = FakeAccountRepository()
         val fakePrefs = FakeUserPreferencesRepository(initialCurrency = "COP")
-        val viewModel = CreateAccountViewModel(
-            accountRepository = fakeRepo,
-            preferencesRepository = fakePrefs
-        )
+        val viewModel = CreateAccountViewModel(fakeRepo, fakePrefs)
 
-        viewModel.updateName("Cuenta Rentable Nu")
+        viewModel.updateName("Ahorros")
         viewModel.updateType(AccountType.CUENTA_BANCARIA)
-        viewModel.selectInstitution("nu")
-        viewModel.updateBalance("5000.50")
-        // Opcionales configurados:
-        viewModel.updateCurrency("USD") // Divisa alternativa
-        viewModel.updateAnnualEffectiveRate("13.25%") // Rendimiento % E.A.
-        viewModel.setGmfExempt(true) // Exención 4x1000 activada
+        assertTrue(viewModel.submit())
 
-        var dismissEmitted = false
+        viewModel.updateName("Ahorros")
+        viewModel.updateType(AccountType.EFECTIVO)
+        viewModel.updateBalance("250000")
+        assertTrue(viewModel.submit())
+
+        val accounts = fakeRepo.observeAccounts().first()
+        assertEquals(2, accounts.size)
+        assertEquals(0L, accounts[0].balance)
+        assertNull(accounts[0].institutionId)
+        assertEquals("COP", accounts[0].currency)
+        assertEquals(250_000_00L, accounts[1].balance)
+    }
+
+    @Test
+    fun submitting_while_in_progress_ignores_duplicate_calls_and_emits_dismiss() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        val blockingRepo = object : FakeAccountRepository() {
+            var createCalls = 0
+            override suspend fun createAccount(account: AccountEntity) {
+                createCalls++
+                gate.await()
+                super.createAccount(account)
+            }
+        }
+        val fakePrefs = FakeUserPreferencesRepository(initialCurrency = "COP")
+        val viewModel = CreateAccountViewModel(blockingRepo, fakePrefs)
+
+        viewModel.updateName("Mi Alcancía")
+        var dismissCount = 0
         val dismissJob = launch(UnconfinedTestDispatcher()) {
-            viewModel.dismissEvent.collect { dismissEmitted = true }
+            viewModel.dismissEvent.collect { dismissCount++ }
         }
 
-        val success = viewModel.submit()
+        val firstCall = async { viewModel.submit() }
+        val secondCall = async { viewModel.submit() }
 
-        assertTrue("Cuenta con todos los atributos opcionales debe crearse exitosamente", success)
-        assertTrue("Debe emitir el evento de cierre al guardar", dismissEmitted)
+        assertFalse("Segunda llamada debe ser ignorada mientras guarda", secondCall.await())
+        gate.complete(Unit)
+        assertTrue(firstCall.await())
+        assertEquals(1, blockingRepo.createCalls)
+        assertEquals(1, dismissCount)
         dismissJob.cancel()
-        val accounts = fakeRepo.observeAccounts().first()
-        assertEquals(1, accounts.size)
-        val created = accounts.first()
-        assertEquals("Cuenta Rentable Nu", created.name)
-        assertEquals(AccountType.CUENTA_BANCARIA, created.type)
-        assertEquals("nu", created.institutionId)
-        assertEquals(500050L, created.balance) // 5000.50 en centavos
-        assertEquals("USD", created.currency) // Divisa alternativa aplicada
-        assertTrue(created.isGmfExempt) // 4x1000 exento
-        assertEquals(13.25, created.annualEffectiveRate ?: 0.0, 0.001) // % E.A.
+    }
+
+    @Test
+    fun submit_failure_re_enables_button_and_exposes_error_preserving_inputs() = runTest {
+        val failingRepo = object : FakeAccountRepository() {
+            override suspend fun createAccount(account: AccountEntity) {
+                throw RuntimeException("Fallo de almacenamiento")
+            }
+        }
+        val fakePrefs = FakeUserPreferencesRepository(initialCurrency = "COP")
+        val viewModel = CreateAccountViewModel(failingRepo, fakePrefs)
+
+        viewModel.updateName("Efectivo")
+        viewModel.updateBalance("50000")
+
+        val result = viewModel.submit()
+
+        assertFalse(result)
+        val state = viewModel.uiState.value
+        assertFalse(state.isSubmitting)
+        assertNotNull(state.submitError)
+        assertEquals("Efectivo", state.name)
+        assertEquals("50000", state.balanceInput)
+        assertTrue(state.canSubmit)
     }
 }

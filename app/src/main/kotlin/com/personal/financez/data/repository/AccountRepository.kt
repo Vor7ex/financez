@@ -3,7 +3,6 @@ package com.personal.financez.data.repository
 import android.content.Context
 import com.personal.financez.data.local.AccountDao
 import com.personal.financez.data.local.AccountEntity
-import com.personal.financez.data.local.AccountType
 import com.personal.financez.data.local.FinancialInstitutionEntity
 import com.personal.financez.data.local.InstitutionDao
 import kotlinx.coroutines.Dispatchers
@@ -17,7 +16,7 @@ interface AccountRepository {
     fun observeInstitutions(): Flow<List<FinancialInstitutionEntity>>
     suspend fun seedInstitutionsIfEmpty()
     fun observeAccounts(): Flow<List<AccountEntity>>
-    fun observeConsolidatedNetWorth(): Flow<Long>
+    fun observeConsolidatedNetWorth(currency: String): Flow<Long>
     suspend fun getAccountById(id: String): AccountEntity?
     suspend fun createAccount(account: AccountEntity)
 }
@@ -58,9 +57,11 @@ class DefaultAccountRepository(
         return accountDao.observeAll()
     }
 
-    override fun observeConsolidatedNetWorth(): Flow<Long> {
+    override fun observeConsolidatedNetWorth(currency: String): Flow<Long> {
         return accountDao.observeAll().map { accounts ->
-            accounts.sumOf { it.balance }
+            accounts
+                .filter { it.currency.equals(currency, ignoreCase = true) }
+                .sumOf { it.balance }
         }
     }
 
@@ -69,11 +70,6 @@ class DefaultAccountRepository(
     }
 
     override suspend fun createAccount(account: AccountEntity) {
-        if (account.type == AccountType.CUENTA_BANCARIA) {
-            require(!account.institutionId.isNullOrBlank()) {
-                "Una cuenta bancaria requiere una institución financiera"
-            }
-        }
         accountDao.insert(account)
     }
 }

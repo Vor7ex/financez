@@ -64,4 +64,16 @@ class AmountValidationTest {
         assertEquals("1.250,5", AmountValidators.formatWithThousandSeparators("1250,5"))
         assertEquals("1.250.50", AmountValidators.formatWithThousandSeparators("1250.50"))
     }
+
+    @Test
+    fun sanitize_amount_input_filters_invalid_chars_and_limits_decimals() {
+        assertEquals("", AmountValidators.sanitizeAmountInput(""))
+        assertEquals("150000", AmountValidators.sanitizeAmountInput("150000"))
+        assertEquals("1250.50", AmountValidators.sanitizeAmountInput("1250.509"))
+        assertEquals("1250,50", AmountValidators.sanitizeAmountInput("1250,501"))
+        assertEquals("12.50", AmountValidators.sanitizeAmountInput("12.50.00"))
+        assertEquals("1250,5", AmountValidators.sanitizeAmountInput("-12a50,5"))
+        assertEquals(",5", AmountValidators.sanitizeAmountInput(",5"))
+        assertEquals("99999999999999999999", AmountValidators.sanitizeAmountInput("99999999999999999999"))
+    }
 }

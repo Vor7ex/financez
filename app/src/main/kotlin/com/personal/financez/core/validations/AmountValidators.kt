@@ -9,6 +9,36 @@ data class AmountValidationResult(
 object AmountValidators {
 
     /**
+     * Filtra en vivo la entrada del usuario conservando únicamente dígitos ASCII ('0'..'9'),
+     * el primer separador decimal ('.' o ',') y hasta 2 dígitos decimales.
+     */
+    fun sanitizeAmountInput(input: String): String {
+        val builder = StringBuilder()
+        var hasDecimalSeparator = false
+        var decimalDigitsCount = 0
+
+        for (char in input) {
+            when {
+                char in '0'..'9' -> {
+                    if (hasDecimalSeparator) {
+                        if (decimalDigitsCount < 2) {
+                            builder.append(char)
+                            decimalDigitsCount++
+                        }
+                    } else {
+                        builder.append(char)
+                    }
+                }
+                (char == '.' || char == ',') && !hasDecimalSeparator -> {
+                    hasDecimalSeparator = true
+                    builder.append(char)
+                }
+            }
+        }
+        return builder.toString()
+    }
+
+    /**
      * Valida y convierte la entrada cruda del usuario a centavos (Long).
      * El usuario ingresa dígitos puros y opcionalmente un único separador decimal ('.' o ',').
      */

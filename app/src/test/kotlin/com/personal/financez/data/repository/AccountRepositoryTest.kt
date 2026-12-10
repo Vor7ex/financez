@@ -101,26 +101,33 @@ class AccountRepositoryTest {
         assertEquals(250_000_00L, stored?.balance)
     }
 
-    @Test(expected = IllegalArgumentException::class)
-    fun create_bank_account_without_institution_throws_illegal_argument_exception() = runTest {
+    @Test
+    fun create_bank_account_without_institution_persists_successfully() = runTest {
         val repository = DefaultAccountRepository(
             institutionDao = FakeInstitutionDao(),
             accountDao = FakeAccountDao()
         )
 
-        val invalidBankAccount = AccountEntity(
-            id = "acc-bank-invalid",
-            name = "Cuenta Sin Banco",
+        val bankAccountWithoutInstitution = AccountEntity(
+            id = "acc-bank-no-inst",
+            name = "Cuenta Bancaria General",
             type = AccountType.CUENTA_BANCARIA,
             institutionId = null,
             balance = 100_000_00L
         )
 
-        repository.createAccount(invalidBankAccount)
+        repository.createAccount(bankAccountWithoutInstitution)
+
+        val stored = repository.getAccountById("acc-bank-no-inst")
+        assertNotNull(stored)
+        assertEquals("Cuenta Bancaria General", stored?.name)
+        assertEquals(AccountType.CUENTA_BANCARIA, stored?.type)
+        assertEquals(null, stored?.institutionId)
+        assertEquals(100_000_00L, stored?.balance)
     }
 
     @Test
-    fun calculate_consolidated_net_worth_sums_all_account_balances() = runTest {
+    fun calculate_consolidated_net_worth_sums_only_matching_currency_balances() = runTest {
         val repository = DefaultAccountRepository(
             institutionDao = FakeInstitutionDao(),
             accountDao = FakeAccountDao()
@@ -131,20 +138,30 @@ class AccountRepositoryTest {
             name = "Bancolombia",
             type = AccountType.CUENTA_BANCARIA,
             institutionId = "bancolombia",
-            balance = 1_500_000_00L
+            balance = 1_500_000_00L,
+            currency = "COP"
         )
         val acc2 = AccountEntity(
             id = "acc-2",
             name = "Efectivo",
             type = AccountType.EFECTIVO,
-            balance = 250_000_00L
+            balance = 250_000_00L,
+            currency = "COP"
+        )
+        val accForeign = AccountEntity(
+            id = "acc-3",
+            name = "Cuenta USD",
+            type = AccountType.CUENTA_BANCARIA,
+            balance = 500_00L,
+            currency = "USD"
         )
 
         repository.createAccount(acc1)
         repository.createAccount(acc2)
+        repository.createAccount(accForeign)
 
-        val total = repository.observeConsolidatedNetWorth().first()
-        assertEquals(1_750_000_00L, total)
+        val totalCop = repository.observeConsolidatedNetWorth("COP").first()
+        assertEquals(1_750_000_00L, totalCop)
     }
 }
 
