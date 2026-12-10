@@ -157,4 +157,32 @@ class CreateAccountViewModelTest {
         assertEquals("50000", state.balanceInput)
         assertTrue(state.canSubmit)
     }
+
+    @Test
+    fun name_exceeding_max_length_and_balance_overflow_disable_submit_with_errors() = runTest {
+        val fakeRepo = FakeAccountRepository()
+        val fakePrefs = FakeUserPreferencesRepository(initialCurrency = "COP")
+        val viewModel = CreateAccountViewModel(fakeRepo, fakePrefs)
+
+        viewModel.updateName("a".repeat(51))
+        assertNotNull(viewModel.uiState.value.nameError)
+        assertFalse(viewModel.uiState.value.canSubmit)
+
+        viewModel.onNameFocusLost()
+        assertNotNull(viewModel.uiState.value.nameError)
+
+        viewModel.updateName("a".repeat(50))
+        assertNull(viewModel.uiState.value.nameError)
+        assertTrue(viewModel.uiState.value.canSubmit)
+
+        viewModel.updateBalance("99999999999999999999")
+        viewModel.onBalanceFocusLost()
+        assertTrue(viewModel.uiState.value.balanceTouched)
+        assertNotNull(viewModel.uiState.value.balanceError)
+        assertFalse(viewModel.uiState.value.canSubmit)
+
+        viewModel.updateBalance("100000")
+        assertNull(viewModel.uiState.value.balanceError)
+        assertTrue(viewModel.uiState.value.canSubmit)
+    }
 }

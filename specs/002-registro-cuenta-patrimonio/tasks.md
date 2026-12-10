@@ -160,3 +160,11 @@ T017 [P] [US2] SettingsGearButton.kt + DashboardTopBar.kt
 ## Notas
 
 - El desarrollador mantiene el control manual de ramas y commits (Principio VII de `.specify/memory/constitution.md`).
+
+
+---
+
+## Phase 7: Convergence
+
+- [X] T022 Añadir pruebas unitarias en `app/src/test/kotlin/com/personal/financez/ui/account/CreateAccountViewModelTest.kt` cubriendo nombre mayor a 50 caracteres, desbordamiento de saldo inicial y `onBalanceFocusLost()` verificando `nameError`, `balanceError` y `canSubmit == false` per SC-003 / FR-002 / FR-003 / T009 (partial)
+- [X] T023 Eliminar el import sin usar `import androidx.compose.runtime.Composable` en `app/src/main/kotlin/com/personal/financez/ui/account/CreateAccountNavGraph.kt` per T020 (partial)
