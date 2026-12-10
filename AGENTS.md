@@ -6,7 +6,7 @@ FinanceZ es una aplicación móvil Android nativa orientada principalmente al re
 ### Pilares Fundamentales
 - **Local-First:** 100% manual y privada en SQLite (Room). Sin red ni telemetría.
 - **Flujo Diario sin Fricción y Visibilidad Patrimonial:** Registro exacto de gastos e ingresos cotidianos sin exigir cargar la totalidad del patrimonio previamente; se permiten saldos negativos en cuentas de forma transparente cuando una salida supera el saldo registrado.
-- **Estética:** Neobanco minimalista (Dark Khaki, Hunter Green, Ocean Mist, Frosted Mint).
+- **Estética:** Neobanco oscuro minimalista con jerarquía por escalones tonales (sin bordes `1.dp` en reposo) y acento verde hoja vibrante. Referencia en `docs/DESIGN_SYSTEM.md`.
 
 ## 2. Decisiones Caras y Alcance
 - **Multi-tenant / Roles:** Monousuario local, sin autenticación.
@@ -30,9 +30,12 @@ FinanceZ es una aplicación móvil Android nativa orientada principalmente al re
 - Utilidades puras (texto, matemáticas, divisas) en `core/utils/`. Cero dependencias de UI.
 - Dinero en enteros (`Long` en centavos). Formato visual vía `Long.formatMoney()` (solo signo, símbolo propio de la divisa y monto, sin sufijo ISO; el código de divisa se muestra como etiqueta/elemento separado en pantalla).
 - Inputs numéricos: el estado (`ViewModel`) almacena el texto crudo del usuario; el formateo visual (puntos de miles, coma decimal) se delega estrictamente a `VisualTransformation` en Compose (`ThousandSeparatorVisualTransformation`) para evitar desfasajes en el cursor.
-- UI: Solo colores de `MaterialTheme.colorScheme` y tipografía de `MaterialTheme.typography` (Creato Display). Cero constantes directas.
-- Micro-interacciones e interactividad: Material 3 estándar (ripples, tonal elevation) y deselección/limpieza de foco global al tocar fuera (`clearFocusOnTap()`). Sin animaciones táctiles elásticas custom (`tactileScale`).
-- Componentes compartidos globales en `ui/components/` (`CurrencyCatalogSheet`, `CurrencyCodeFlag`, `CurrencyItem`, `PillSelector`, `TextField`, `TopBar`). Componentes locales de feature en su respectivo `ui/<feature>/components/`.
+- UI y Tokens: `ui/theme/` (`Color.kt`, `Type.kt`, `Shape.kt`, `Theme.kt`) como única fuente de verdad (`MaterialTheme.colorScheme`, `MaterialTheme.typography` con Creato Display en 3 pesos: Regular, Medium, Bold, y `MaterialTheme.shapes` / `CircleShape`). Cero constantes directas.
+- Reglas visuales no negociables: cero badges/pills de colores para metadatos; cero separadores ASCII (`·`, `-`, `•`) para formatear información (usar layouts de Compose; banderas de divisa son la excepción); cero copy de reglas de negocio en frontend (como `"(opcional)"`); saldos negativos en tinta neutra; barras porcentuales sin pista contenedora de fondo.
+- Micro-interacciones e interactividad: Material 3 estándar, respuesta háptica (`LocalHapticFeedback`) en cambios de selección y acciones clave, retroalimentación inmediata (háptica + revelación de errores) al tocar botones de envío incompletos, y `clearFocusOnTap()`. Sin animaciones táctiles elásticas custom (`tactileScale`).
+- Formularios y errores: construir con `ui/components/FormComponents.kt` (`AmountInputStage`, `FormSectionCard`, `FormTextInputRow`, `FormValueRow`, `FormMultilineInputRow`, `FormPrimaryActionBar`). Todo error de campo muestra subrayado `2.dp` en `colors.error` + `FormErrorMessage` (triángulo `!`).
+- Íconos vectoriales: centralizados en `ui/components/FinanceZIcons.kt` (`ImageVector` 24x24, trazo geométrico uniforme).
+- Componentes compartidos globales en `ui/components/` (`FormComponents`, `FinanceZIcons`, `PillSelector`, `TopBar`, `CurrencyCatalogSheet`, `CurrencyCodeFlag`, `CurrencyItem`, `TextField`, `BottomConfirmationBar`). Catálogo completo en `docs/DESIGN_SYSTEM.md`.
 - Modularidad: Pantallas descompuestas en `components/`.
 
 ## 5. Arquitectura de Features (OCP)
