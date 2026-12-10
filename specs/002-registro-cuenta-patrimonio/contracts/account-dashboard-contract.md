@@ -34,7 +34,7 @@
   - Muestra la moneda base con `CurrencyCodeFlag(currencyCode = state.currency, onClick = null)` (sin abrir catálogo).
   - Incluye `BottomConfirmationBar` fija con `buttonText = "Crear cuenta"`, `enabled = state.canSubmit`, `errorMessage = state.submitError` y `.imePadding()`.
 - **`BigAmountInput` (`components/BigAmountInput.kt`):**
-  - Usa `KeyboardType.Decimal` y renderiza `currencySymbol` junto al monto dentro de `decorationBox` con `ThousandSeparatorVisualTransformation`.
+  - Usa `KeyboardType.Decimal`, expone `onFocusLost: () -> Unit = {}` (disparado internamente cuando `isFocused` transiciona de `true` a `false`) y renderiza `currencySymbol` junto al monto dentro de `decorationBox` con `ThousandSeparatorVisualTransformation`.
 - **`CreateAccountNavGraph` (`CreateAccountNavGraph.kt`):**
   - Recolecta `viewModel.dismissEvent` en `LaunchedEffect(viewModel)` para ejecutar `navController.popBackStack()`.
 
@@ -46,7 +46,7 @@
 - **`DashboardNavGraph` (`DashboardNavGraph.kt`):**
   - Muestra `EmptyNetWorthMessage` únicamente cuando `state is DashboardUiState.Empty`.
 - **`NetWorthHeroCard` (`components/NetWorthHeroCard.kt`):**
-  - Muestra `consolidatedNetWorth.formatMoney(baseCurrency)` (sin sufijo ISO) y `baseCurrency` como etiqueta separada.
+  - Muestra `consolidatedNetWorth.formatMoney(baseCurrency)` (sin sufijo ISO, `maxLines = 1`, `TextOverflow.Ellipsis`) y `baseCurrency` como etiqueta separada.
 - **`AccountCard` (`components/AccountCard.kt`):**
   - Muestra `"BANCARIA"` o `"EFECTIVO"`, `account.currency` en etiqueta separada, `account.name` y `account.balance.formatMoney(account.currency)` (sin `4x1000` ni `% EA`).
 - **`DashboardTopBar` y `SettingsGearButton`:**
