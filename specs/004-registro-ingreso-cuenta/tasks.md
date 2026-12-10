@@ -40,7 +40,7 @@
 - [ ] T007 [P] Añadir la ruta `NavRoutes.REGISTER_INCOME = "register_income"` en `app/src/main/kotlin/com/personal/financez/ui/navigation/NavRoutes.kt`
 - [ ] T008 Promover `AccountSelectorField.kt` y `AccountSelectorSheet.kt` desde `app/src/main/kotlin/com/personal/financez/ui/expense/components/` a `app/src/main/kotlin/com/personal/financez/ui/components/`, mover y renombrar `ExpenseDateField.kt` a `app/src/main/kotlin/com/personal/financez/ui/components/MovementDateField.kt` (usando `MovementDateUtils`), eliminar el directorio vacío `app/src/main/kotlin/com/personal/financez/ui/expense/components/` y actualizar `app/src/main/kotlin/com/personal/financez/ui/expense/RegisterExpenseScreen.kt` con los nuevos imports y la diferenciación cromática (`accentColor = colors.tertiary`, `directionPrefix = "-"` en `AmountInputStage`) conforme a `contracts/income-registration-contract.md` (depende de T002, T004, T006)
 
-**Checkpoint**: Utilidades de fecha, repositorio atómico, tokens cromáticos, íconos direccionales, componentes compartidos y ruta base listos para todas las historias.
+**Checkpoint**: Utilidades de fecha, repositorio atómico, tokens cromáticos, íconos direccionales, componentes compartidos y ruta base listos para todas las historias. *(Nota: ejecutar la compilación y pruebas de verificación de Phase 2 tras completar `T008`, ya que `T002` elimina `ExpenseDateUtils.kt` mientras `ExpenseDateField.kt` migra a `MovementDateField.kt` en `T008`.)*
 
 ---
 
@@ -92,7 +92,7 @@
 
 ### Pruebas para Historia de Usuario 3
 
-- [ ] T017 [P] [US3] Ampliar `RegisterIncomeViewModelTest` cubriendo `onAccountSelectorDismissed`, `onAmountFocusLost`, `onConceptFocusLost`, `onNoteFocusLost`, limpieza/revalidación en vivo al corregir, sanitización de entrada de monto, concepto vacío o `> 80` caracteres, nota `> 200` caracteres, rechazo de fecha futura en `updateDate`, intento de envío con formulario incompleto (revelando todos los errores sin invocar `registerIncome`), bloqueo de doble envío mientras `isSubmitting == true` y recuperación con `submitError` ante `BalanceOverflowException` y fallos inesperados en `app/src/test/kotlin/com/personal/financez/ui/income/RegisterIncomeViewModelTest.kt`
+- [ ] T017 [US3] Ampliar `RegisterIncomeViewModelTest` cubriendo `onAccountSelectorDismissed`, `onAmountFocusLost`, `onConceptFocusLost`, `onNoteFocusLost`, limpieza/revalidación en vivo al corregir, sanitización de entrada de monto, concepto vacío o `> 80` caracteres, nota `> 200` caracteres, rechazo de fecha futura en `updateDate`, intento de envío con formulario incompleto (revelando todos los errores sin invocar `registerIncome`), bloqueo de doble envío mientras `isSubmitting == true` y recuperación con `submitError` ante `BalanceOverflowException` y fallos inesperados en `app/src/test/kotlin/com/personal/financez/ui/income/RegisterIncomeViewModelTest.kt`
 
 ### Implementación y Blindaje para Historia de Usuario 3
 
@@ -125,7 +125,7 @@
 
 - En `US1`: `T009` y `T010` (pruebas) pueden ejecutarse en paralelo; `T011` depende de `T002` y `T003`; `T012` depende de `T004`, `T005`, `T006`, `T008` y `T011`; `T013` depende de `T007`, `T011` y `T012`; `T014` depende de `T004`, `T005`, `T007` y `T013`.
 - En `US2`: `T015` (pruebas) puede ejecutarse en paralelo con el cierre de `US1`; `T016` depende de `T014` y `T015`.
-- En `US3`: `T017` (pruebas) depende de `T010` y `T011`; `T018` depende de `T011`, `T012`, `T014` y `T017`.
+- En `US3`: `T017` (pruebas) depende de `T010` y `T011` (solo paralelizable frente a Phase 4 `US2` una vez completada `US1`); `T018` depende de `T011`, `T012`, `T014` y `T017`.
 
 ---
 

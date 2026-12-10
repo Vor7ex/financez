@@ -41,7 +41,9 @@
   - Nuevo `Income: ImageVector` (flecha diagonal entrante `↙`, 24x24, stroke 1.75).
   - `Expense: ImageVector` alineado como flecha diagonal saliente (`↗`, 24x24, stroke 1.75).
 - **`ui/components/FormComponents.kt`:**
-  - `AmountInputStage` añade parámetros opcionales retrocompatibles `accentColor: Color? = null` y `directionPrefix: String? = null`.
+  - `AmountInputStage` añade parámetros opcionales retrocompatibles `accentColor: Color? = null` y `directionPrefix: String? = null`:
+    - Si `accentColor == null` (ej. `CreateAccountScreen`): preserva tinta neutra (`colors.onBackground`), símbolo en `colors.onSurfaceVariant`, cursor en `colors.primary` y sin prefijo.
+    - Si `accentColor != null` (`colors.primary` con `directionPrefix = "+"` en ingresos; `colors.tertiary` con `directionPrefix = "-"` en gastos): aplica `accentColor` al prefijo direccional, símbolo de divisa, dígitos escritos y cursor, usando alfa atenuado (`0.45f`) en estado vacío/placeholder (`"0"` y prefijo/símbolo sin valor), manteniendo intactos `ThousandSeparatorVisualTransformation` y reservando `colors.error` estrictamente para el subrayado `2.dp` y `FormErrorMessage`.
 - **Componentes promovidos a `ui/components/` (paquete `com.personal.financez.ui.components`):**
   - `AccountSelectorField.kt` (movido desde `ui/expense/components/`).
   - `AccountSelectorSheet.kt` (movido desde `ui/expense/components/`).
