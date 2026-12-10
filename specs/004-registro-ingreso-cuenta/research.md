@@ -1,0 +1,50 @@
+# Investigación Técnica: Registro de Ingreso en una Cuenta
+
+**Feature**: `004-registro-ingreso-cuenta`  
+**Fecha**: 2026-12-10
+
+## 1. Persistencia atómica de ingresos sin migración de esquema (`FR-002`, `FR-007`, Principio III)
+- **Decisión:** Reutilizar `AccountMovementEntity` (`tableName = "account_movements"`), `AccountMovementType.INGRESO`, `AccountMovementDao` y `AccountDao` existentes en `data/local/` manteniendo `FinanceZDatabase` en `version = 1` sin migración. Almacenar la cuenta afectada en `originAccountId = account.id` (columna `NOT NULL` con FK `onDelete = RESTRICT`) y conservar `destinationAccountId = null` (reservado exclusivamente para la segunda cuenta en `TRANSFERENCIA` de la Historia #6). `AccountMovementDao.observeByAccount(accountId)` ya consulta `origin_account_id = :accountId OR destination_account_id = :accountId`, cubriendo gastos, ingresos y futuras transferencias sin duplicados. Extender `MovementRepository` y `DefaultMovementRepository` con `suspend fun registerIncome(accountId: String, amountCents: Long, concept: String, timestamp: Long, note: String? = null): AccountMovementEntity`, validando `amountCents > 0L` y `concept.trim().isNotEmpty()`, ejecutando dentro de `runInTransaction` la lectura de `accountDao.getById(accountId)`, la suma segura en `BigInteger` verificando `<= Long.MAX_VALUE` (lanzando `BalanceOverflowException` si excede el límite máximo), la inserción de `AccountMovementEntity` y `accountDao.update(account.copy(balance = newBalanceBig.toLong()))`.
+- **Justificación:** Garantiza atomicidad real en SQLite (si falla cualquier escritura se revierte toda la operación) y permite pruebas unitarias puras en JUnit 4 con DAOs falsos y rollback simulado sin Robolectric ni emulador, sin riesgo de migración.
+- **Alternativas evaluadas:**
+  - Migrar `origin_account_id` a nullable para usar `destination_account_id` en ingresos: descartado porque requiere migración de esquema innecesaria sin beneficio funcional.
+  - Ejecutar `insert` y `update` fuera de transacción: descartado por riesgo de descuadre contable ante fallos parciales.
+
+## 2. Tokens cromáticos en `ui/theme/` para diferenciación marcada Ingreso vs. Gasto (`FR-001`, `FR-004`, `FR-012`, Principio V)
+- **Decisión:** Definir `ExpenseAmber = Color(0xFFF59E56)` y `OnExpenseDark = Color(0xFF231305)` exclusivamente en `ui/theme/Color.kt` y mapearlos a `tertiary = ExpenseAmber` y `onTertiary = OnExpenseDark` en `FinanceZColorScheme` (`ui/theme/Theme.kt`). Los ingresos usan `MaterialTheme.colorScheme.primary` (`VibrantGreen`), los gastos usan `MaterialTheme.colorScheme.tertiary` (`ExpenseAmber`, alto contraste sobre `CanvasDark` y `SurfaceDark`, claramente distinguible tanto de `VibrantGreen` como de `ErrorCoral`), los errores de validación continúan en `MaterialTheme.colorScheme.error` (`ErrorCoral`), y los saldos negativos en panel principal, tarjetas y selector de cuentas mantienen tinta neutra (`onBackground` / `onSurface`). Actualizar `docs/DESIGN_SYSTEM.md` en sincronía con los nuevos tokens y bloques compartidos.
+- **Justificación:** Cumple estrictamente el Principio V (cero colores directos fuera de `Color.kt`) y evita cualquier confusión visual entre gastos y errores de validación.
+- **Alternativas evaluadas:**
+  - Reutilizar `ErrorCoral` para gastos: descartado porque se confunde con errores de validación e infringe la calma visual.
+  - Usar constantes de color directas en pantallas: prohibido por el Principio V.
+
+## 3. Íconos direccionales pareados y menú rápido ergonómico `+` (`FR-001`, `FinanceZIcons.kt`, `DashboardQuickActionMenu.kt`)
+- **Decisión:** Añadir `FinanceZIcons.Income` (flecha diagonal entrante `↙`, 24x24, trazo geométrico redondeado) y alinear `FinanceZIcons.Expense` (flecha diagonal saliente `↗`, 24x24) en `ui/components/FinanceZIcons.kt` para lograr un par direccional inequívoco. Extender `QuickActionItem` en `DashboardQuickActionMenu.kt` con el parámetro opcional retrocompatible `accentColor: Color? = null` (respaldo `colors.primary`), aplicando `itemAccent.copy(alpha = 0.16f)` al contenedor circular y `itemAccent` al tinte del ícono. En `DashboardNavGraph.kt`, pasar la lista ordenada de arriba hacia abajo: primero `"Registrar ingreso"` (`FinanceZIcons.Income`, `colors.primary`) arriba y segundo `"Registrar gasto"` (`FinanceZIcons.Expense`, `colors.tertiary`) abajo, dejando la acción más frecuente más cerca del pulgar justo encima del botón `+`.
+- **Justificación:** Refuerza la diferenciación inmediata por dirección y color, y optimiza la ergonomía de una mano para el flujo diario.
+- **Alternativas evaluadas:**
+  - Un solo color para ambas acciones del menú: descartado porque reduce la diferenciación visual entre entrada y salida.
+  - Invertir el orden dejando gasto arriba: descartado por menor ergonomía para el pulgar en el uso diario.
+
+## 4. Extensión retrocompatible de `AmountInputStage` (`FR-004`, `FR-012`, `FormComponents.kt`)
+- **Decisión:** Añadir parámetros opcionales `accentColor: Color? = null` y `directionPrefix: String? = null` a `AmountInputStage` en `ui/components/FormComponents.kt`. Cuando `accentColor == null` (como en `CreateAccountScreen`), se preserva intacta la tinta neutra (`colors.onBackground`, símbolo `colors.onSurfaceVariant`, cursor `colors.primary`) sin prefijo. En `RegisterIncomeScreen`: `accentColor = colors.primary`, `directionPrefix = "+"`. En `RegisterExpenseScreen`: `accentColor = colors.tertiary`, `directionPrefix = "-"`. El prefijo direccional, el símbolo de divisa, el texto numérico y el cursor adoptan `accentColor` (con alfa atenuado en estado vacío/placeholder), manteniendo intactos `ThousandSeparatorVisualTransformation` y los errores de validación subrayados en `colors.error`. `FormPrimaryActionBar` mantiene el acento primario estándar (`colors.primary`) y su comportamiento de retroalimentación háptica, sacudida y revelación de errores al pulsar incompleto.
+- **Justificación:** Reutiliza un único bloque compartido sin duplicar la lógica de cursor ni romper `CreateAccountScreen`.
+- **Alternativas evaluadas:**
+  - Duplicar `AmountInputStage` por tipo de movimiento: descartado por duplicación innecesaria (Principio VI).
+
+## 5. Promoción de componentes compartidos de movimiento a `ui/components/` y generalización de `MovementDateUtils` (`FR-003`, `FR-005`, `FR-010`, Principios II, III y VI)
+- **Decisión:** Mover `AccountSelectorField.kt` y `AccountSelectorSheet.kt` de `ui/expense/components/` a `ui/components/` (paquete `com.personal.financez.ui.components`). Mover y renombrar `ExpenseDateField.kt` → `ui/components/MovementDateField.kt` (`MovementDateField`), eliminando el directorio vacío `ui/expense/components/`. Renombrar `core/utils/ExpenseDateUtils.kt` → `core/utils/MovementDateUtils.kt` (`isValidMovementDate`, `resolveMovementTimestamp`, `formatMovementDateLabel`, `toUtcMidnightMillis`, `utcMillisToLocalDate`) y su suite `ExpenseDateUtilsTest.kt` → `MovementDateUtilsTest.kt`, actualizando las referencias en `RegisterExpenseViewModel` y `RegisterExpenseViewModelTest`.
+- **Justificación:** Elimina acoplamiento cruzado entre `ui/income/` y `ui/expense/`, evita duplicar selectores y calendarios, y deja la base limpia para futuras transferencias (Historia #6).
+- **Alternativas evaluadas:**
+  - Importar desde `ui/expense/components/` en `ui/income/`: descartado por acoplamiento entre features.
+  - Duplicar los 3 componentes en `ui/income/components/`: descartado por duplicación de código.
+
+## 6. Feature dedicada e independiente `ui/income/` bajo OCP (`FR-003`, `FR-005`, `FR-006`, `FR-008`, `FR-011`, Principio II)
+- **Decisión:** Añadir `NavRoutes.REGISTER_INCOME = "register_income"` y registrar `RegisterIncomeNavGraph()` en `AppNavHost.kt` sin modificar `FinanceZApplication`, `AppContainer` ni `MainActivity`. Implementar `RegisterIncomeViewModel` y `RegisterIncomeUiState` dedicados (sin selector unificado Gasto|Ingreso, sin vista previa de saldo proyectado, sin preselección cuando `accounts.size > 1`, concepto obligatorio 1..80 en texto libre sin chips, nota opcional <= 200 sin copy `"(opcional)"`, fecha <= hoy sin modo "solo historial", guarda síncrona `isSubmitting` contra doble pulsación, revelación de errores al pulsar `"Guardar ingreso"` incompleto y emisión de `dismissEvent` para retorno silencioso `navController.popBackStack()`). `RegisterIncomeScreen` reutiliza `TopBar("Registrar ingreso")`, `AmountInputStage`, `FormSectionCard`, `AccountSelectorField`, `FormTextInputRow` (placeholder `"Nómina, venta, reembolso..."`), `MovementDateField`, `FormMultilineInputRow`, `FormPrimaryActionBar("Guardar ingreso")` y `AccountSelectorSheet`.
+- **Justificación:** Aislamiento total de la feature, cero riesgo de cambiar de tipo por accidente y preservación de estado ante rotación vía `ViewModel`.
+- **Alternativas evaluadas:**
+  - Formulario unificado parametrizado por modo `Gasto|Ingreso`: descartado explícitamente en `/speckit-clarify`.
+
+## 7. Actualización reactiva y recuperación desde saldos negativos en `DashboardViewModel` (`FR-008`, `FR-009`, `SC-002`)
+- **Decisión:** `DashboardViewModel.buildPatrimonySummary` ya recalcula reactivamente `totalBalance`, `bankBalance`, `cashBalance`, `bankSharePercent`, `cashSharePercent`, `distribution`, `hasPositiveBalance`, `hasPositiveComposition` y `hasPositiveAccounts` vía `accountRepository.observeAccounts()`. No requiere cambios de lógica en `DashboardViewModel`, `NetWorthHeroCard`, `AccountCard` ni `AccountDistributionSection`; se añadirán pruebas unitarias específicas en `DashboardViewModelTest` verificando la transición de cuentas negativas y en cero hacia saldo positivo tras un ingreso (confirmando que pasan de `0%` a su proporción exacta y que la suma nunca supera `100%`).
+- **Justificación:** Reutiliza la reactividad existente sin añadir complejidad ni código redundante, respaldando la transición desde negativo con pruebas automatizadas.
+- **Alternativas evaluadas:**
+  - Modificar `DashboardViewModel` para recalcular manualmente tras eventos de ingreso: descartado porque `Flow` de Room ya garantiza consistencia inmediata.
