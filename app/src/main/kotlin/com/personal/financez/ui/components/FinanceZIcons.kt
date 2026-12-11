@@ -52,6 +52,30 @@ object FinanceZIcons {
         }.build()
     }
 
+    val Income: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "Income",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f
+        ).apply {
+            // Flecha diagonal entrante (↙)
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.9f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
+                moveTo(17f, 7f)
+                lineTo(7f, 17f)
+                moveTo(7f, 9f)
+                verticalLineTo(17f)
+                horizontalLineTo(15f)
+            }
+        }.build()
+    }
+
     val Expense: ImageVector by lazy {
         ImageVector.Builder(
             name = "Expense",
@@ -60,38 +84,18 @@ object FinanceZIcons {
             viewportWidth = 24f,
             viewportHeight = 24f
         ).apply {
-            // Recibo minimalista con flecha saliente
+            // Flecha diagonal saliente (↗)
             path(
                 stroke = SolidColor(Color.Black),
-                strokeLineWidth = 1.75f,
+                strokeLineWidth = 1.9f,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round
             ) {
-                moveTo(5f, 4f)
-                arcTo(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = true, 7f, 2f)
+                moveTo(7f, 17f)
+                lineTo(17f, 7f)
+                moveTo(9f, 7f)
                 horizontalLineTo(17f)
-                arcTo(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = true, 19f, 4f)
-                verticalLineTo(21f)
-                lineTo(16f, 19f)
-                lineTo(13.5f, 21f)
-                lineTo(12f, 19.5f)
-                lineTo(10.5f, 21f)
-                lineTo(8f, 19f)
-                lineTo(5f, 21f)
-                close()
-            }
-            path(
-                stroke = SolidColor(Color.Black),
-                strokeLineWidth = 1.75f,
-                strokeLineCap = StrokeCap.Round,
-                strokeLineJoin = StrokeJoin.Round
-            ) {
-                moveTo(9f, 8f)
-                horizontalLineTo(15f)
-                moveTo(9f, 12f)
-                horizontalLineTo(15f)
-                moveTo(9f, 16f)
-                horizontalLineTo(12f)
+                verticalLineTo(15f)
             }
         }.build()
     }

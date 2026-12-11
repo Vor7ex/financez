@@ -139,6 +139,138 @@ class MovementRepositoryTest {
         assertEquals(Long.MIN_VALUE + 50L, accountDao.getById("acc-min")?.balance)
         assertTrue(movementDao.observeRecent().first().isEmpty())
     }
+
+    @Test
+    fun registerIncome_adds_balance_from_negative_to_zero_and_positive() = runTest {
+        val account = AccountEntity(
+            id = "acc-1",
+            name = "Ahorros",
+            type = AccountType.CUENTA_BANCARIA,
+            balance = -30_000_00L
+        )
+        val accountDao = TransactionalFakeAccountDao(listOf(account))
+        val movementDao = FakeAccountMovementDao()
+        val repository = DefaultMovementRepository(accountDao, movementDao)
+
+        val first = repository.registerIncome(
+            accountId = "acc-1",
+            amountCents = 10_000_00L,
+            concept = "  Reembolso  ",
+            timestamp = 1_000L,
+            note = "   "
+        )
+        assertEquals(AccountMovementType.INGRESO, first.type)
+        assertEquals("acc-1", first.originAccountId)
+        assertNull(first.destinationAccountId)
+        assertEquals("Reembolso", first.concept)
+        assertNull(first.note)
+        assertEquals(-20_000_00L, accountDao.getById("acc-1")?.balance)
+
+        repository.registerIncome(
+            accountId = "acc-1",
+            amountCents = 20_000_00L,
+            concept = "Venta",
+            timestamp = 2_000L,
+            note = "  Cliente  "
+        )
+        assertEquals(0L, accountDao.getById("acc-1")?.balance)
+
+        val third = repository.registerIncome(
+            accountId = "acc-1",
+            amountCents = 50_000_00L,
+            concept = "Nómina",
+            timestamp = 3_000L,
+            note = "  Quincena "
+        )
+        assertEquals(50_000_00L, accountDao.getById("acc-1")?.balance)
+        assertEquals("Quincena", third.note)
+        assertEquals(3, movementDao.observeRecent().first().size)
+    }
+
+    @Test
+    fun registerIncome_rolls_back_movement_and_balance_on_transaction_failure() = runTest {
+        val account = AccountEntity(
+            id = "acc-1",
+            name = "Billetera",
+            type = AccountType.EFECTIVO,
+            balance = 100_000_00L
+        )
+        val accountDao = TransactionalFakeAccountDao(listOf(account), failOnUpdate = true)
+        val movementDao = FakeAccountMovementDao()
+        val repository = DefaultMovementRepository(
+            accountDao = accountDao,
+            accountMovementDao = movementDao,
+            runInTransaction = { block ->
+                val accountSnapshot = accountDao.snapshot()
+                val movementSnapshot = movementDao.snapshot()
+                try {
+                    block()
+                } catch (e: Throwable) {
+                    accountDao.restore(accountSnapshot)
+                    movementDao.restore(movementSnapshot)
+                    throw e
+                }
+            }
+        )
+
+        var failed = false
+        try {
+            repository.registerIncome("acc-1", 10_000_00L, "Venta", 1_000L)
+        } catch (_: IllegalStateException) {
+            failed = true
+        }
+
+        assertTrue(failed)
+        assertEquals(100_000_00L, accountDao.getById("acc-1")?.balance)
+        assertTrue(movementDao.observeRecent().first().isEmpty())
+    }
+
+    @Test
+    fun registerIncome_rejects_missing_account_non_positive_amount_blank_concept_and_overflow() = runTest {
+        val maxAccount = AccountEntity(
+            id = "acc-max",
+            name = "Tope",
+            type = AccountType.CUENTA_BANCARIA,
+            balance = Long.MAX_VALUE - 50L
+        )
+        val accountDao = TransactionalFakeAccountDao(listOf(maxAccount))
+        val movementDao = FakeAccountMovementDao()
+        val repository = DefaultMovementRepository(accountDao, movementDao)
+
+        var missingThrown = false
+        try {
+            repository.registerIncome("unknown", 100L, "Test", 1_000L)
+        } catch (_: IllegalStateException) {
+            missingThrown = true
+        }
+        assertTrue(missingThrown)
+
+        var zeroThrown = false
+        try {
+            repository.registerIncome("acc-max", 0L, "Test", 1_000L)
+        } catch (_: IllegalArgumentException) {
+            zeroThrown = true
+        }
+        assertTrue(zeroThrown)
+
+        var blankConceptThrown = false
+        try {
+            repository.registerIncome("acc-max", 10L, "   ", 1_000L)
+        } catch (_: IllegalArgumentException) {
+            blankConceptThrown = true
+        }
+        assertTrue(blankConceptThrown)
+
+        var overflowThrown = false
+        try {
+            repository.registerIncome("acc-max", 100L, "Exceso", 1_000L)
+        } catch (_: BalanceOverflowException) {
+            overflowThrown = true
+        }
+        assertTrue(overflowThrown)
+        assertEquals(Long.MAX_VALUE - 50L, accountDao.getById("acc-max")?.balance)
+        assertTrue(movementDao.observeRecent().first().isEmpty())
+    }
 }
 
 private class TransactionalFakeAccountDao(

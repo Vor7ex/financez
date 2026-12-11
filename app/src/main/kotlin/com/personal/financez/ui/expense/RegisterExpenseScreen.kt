@@ -21,16 +21,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 import com.personal.financez.core.utils.CurrencyLoader
+import com.personal.financez.ui.components.AccountSelectorField
+import com.personal.financez.ui.components.AccountSelectorSheet
 import com.personal.financez.ui.components.AmountInputStage
 import com.personal.financez.ui.components.FormMultilineInputRow
 import com.personal.financez.ui.components.FormPrimaryActionBar
 import com.personal.financez.ui.components.FormRowDivider
 import com.personal.financez.ui.components.FormSectionCard
 import com.personal.financez.ui.components.FormTextInputRow
+import com.personal.financez.ui.components.MovementDateField
 import com.personal.financez.ui.components.TopBar
-import com.personal.financez.ui.expense.components.AccountSelectorField
-import com.personal.financez.ui.expense.components.AccountSelectorSheet
-import com.personal.financez.ui.expense.components.ExpenseDateField
 import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -79,7 +79,9 @@ fun RegisterExpenseScreen(
                 currencyCode = state.currency,
                 currencySymbol = CurrencyLoader.getSymbolForCurrency(state.currency),
                 errorMessage = state.amountError,
-                onFocusLost = onAmountFocusLost
+                onFocusLost = onAmountFocusLost,
+                accentColor = colors.tertiary,
+                directionPrefix = "-"
             )
 
             FormSectionCard(
@@ -104,7 +106,7 @@ fun RegisterExpenseScreen(
 
                 FormRowDivider()
 
-                ExpenseDateField(
+                MovementDateField(
                     selectedDate = state.selectedDate,
                     today = state.today,
                     onDateSelected = onDateChange

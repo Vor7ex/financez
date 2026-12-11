@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -43,6 +44,7 @@ import com.personal.financez.ui.components.FinanceZIcons
 data class QuickActionItem(
     val label: String,
     val icon: ImageVector,
+    val accentColor: Color? = null,
     val onClick: () -> Unit
 )
 
@@ -103,6 +105,7 @@ fun DashboardQuickActionMenu(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     actions.forEach { item ->
+                        val itemAccent = item.accentColor ?: colors.primary
                         Row(
                             modifier = Modifier
                                 .widthIn(min = 248.dp)
@@ -121,13 +124,13 @@ fun DashboardQuickActionMenu(
                                 modifier = Modifier
                                     .size(40.dp)
                                     .clip(CircleShape)
-                                    .background(colors.primary.copy(alpha = 0.16f)),
+                                    .background(itemAccent.copy(alpha = 0.16f)),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     imageVector = item.icon,
                                     contentDescription = null,
-                                    tint = colors.primary,
+                                    tint = itemAccent,
                                     modifier = Modifier.size(20.dp)
                                 )
                             }

@@ -6,9 +6,9 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 
 /**
- * Utilidades puras y deterministas para manejo de fechas de gastos sin desfase horario.
+ * Utilidades puras y deterministas para manejo de fechas de movimientos sin desfase horario.
  */
-object ExpenseDateUtils {
+object MovementDateUtils {
 
     private val SPANISH_MONTH_ABBREVIATIONS = listOf(
         "ene", "feb", "mar", "abr", "may", "jun",
@@ -23,11 +23,11 @@ object ExpenseDateUtils {
         return Instant.ofEpochMilli(utcMillis).atZone(ZoneOffset.UTC).toLocalDate()
     }
 
-    fun isValidExpenseDate(selectedDate: LocalDate, today: LocalDate): Boolean {
+    fun isValidMovementDate(selectedDate: LocalDate, today: LocalDate): Boolean {
         return !selectedDate.isAfter(today)
     }
 
-    fun resolveExpenseTimestamp(
+    fun resolveMovementTimestamp(
         selectedDate: LocalDate,
         today: LocalDate,
         nowMillis: Long,
@@ -40,7 +40,7 @@ object ExpenseDateUtils {
         }
     }
 
-    fun formatExpenseDateLabel(selectedDate: LocalDate, today: LocalDate): String {
+    fun formatMovementDateLabel(selectedDate: LocalDate, today: LocalDate): String {
         val monthAbbr = SPANISH_MONTH_ABBREVIATIONS[selectedDate.monthValue - 1]
         val dateText = "${selectedDate.dayOfMonth} $monthAbbr ${selectedDate.year}"
         return when (selectedDate) {

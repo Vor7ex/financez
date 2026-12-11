@@ -84,6 +84,9 @@ class DashboardNavGraph : FeatureNavGraph {
                 },
                 onRegisterExpense = {
                     navController.navigate(NavRoutes.REGISTER_EXPENSE)
+                },
+                onRegisterIncome = {
+                    navController.navigate(NavRoutes.REGISTER_INCOME)
                 }
             )
         }
@@ -96,6 +99,7 @@ private fun DashboardScreenHost(
     onSelectTab: (DashboardTab) -> Unit,
     onAddAccount: () -> Unit,
     onRegisterExpense: () -> Unit,
+    onRegisterIncome: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var isFabMenuExpanded by remember { mutableStateOf(false) }
@@ -255,8 +259,15 @@ private fun DashboardScreenHost(
                         onDismiss = { isFabMenuExpanded = false },
                         actions = listOf(
                             QuickActionItem(
+                                label = "Registrar ingreso",
+                                icon = FinanceZIcons.Income,
+                                accentColor = MaterialTheme.colorScheme.primary,
+                                onClick = onRegisterIncome
+                            ),
+                            QuickActionItem(
                                 label = "Registrar gasto",
                                 icon = FinanceZIcons.Expense,
+                                accentColor = MaterialTheme.colorScheme.tertiary,
                                 onClick = onRegisterExpense
                             )
                         )

@@ -21,6 +21,7 @@ import com.personal.financez.core.utils.CurrencyLoader
 import com.personal.financez.ui.account.CreateAccountNavGraph
 import com.personal.financez.ui.dashboard.DashboardNavGraph
 import com.personal.financez.ui.expense.RegisterExpenseNavGraph
+import com.personal.financez.ui.income.RegisterIncomeNavGraph
 import com.personal.financez.ui.onboarding.OnboardingNavGraph
 import kotlinx.coroutines.flow.first
 
@@ -44,7 +45,8 @@ fun AppNavHost(
             OnboardingNavGraph(),
             DashboardNavGraph(),
             CreateAccountNavGraph(),
-            RegisterExpenseNavGraph()
+            RegisterExpenseNavGraph(),
+            RegisterIncomeNavGraph()
         )
     }
 ) {

@@ -8,7 +8,7 @@ Este documento es la referencia operativa de la interfaz de FinanceZ para el des
 
 | Archivo | Rol en `MaterialTheme` | Regla de uso |
 | --- | --- | --- |
-| `Color.kt` + `Theme.kt` | `MaterialTheme.colorScheme` | Escalera tonal oscura (`background` → `surface` → `surfaceContainerHigh`), acento verde hoja vibrante (`primary`), verde bosque secundario (`secondaryContainer`) y error coral (`error`). Prohibido usar `Color(0x...)` fuera de `Color.kt`. |
+| `Color.kt` + `Theme.kt` | `MaterialTheme.colorScheme` | Escalera tonal oscura (`background` → `surface` → `surfaceContainerHigh`), acento verde hoja vibrante (`primary`, ingresos y acciones primarias), verde bosque secundario (`secondaryContainer`), ámbar/coral sutil (`tertiary`, dirección de gastos) y error coral (`error`, exclusivo para validaciones y fallos). Prohibido usar `Color(0x...)` fuera de `Color.kt`. |
 | `Type.kt` | `MaterialTheme.typography` | Familia **Creato Display** en exactamente **3 pesos** (`Normal`, `Medium`, `Bold`; archivos `creato_display_{regular,medium,bold}.otf`). Mínimo `14.sp` Medium para textos pequeños y errores; `16.sp` consistente entre etiquetas, inputs y opciones de selector. Toda cifra monetaria o porcentaje usa `fontFeatureSettings = "tnum"`. |
 | `Shape.kt` | `MaterialTheme.shapes` | `small` (elementos compactos), `medium` (filas de cuentas, ítems de listas, opciones de menú y sheets), `large` (tarjetas hero, tarjetas de estado vacío y paneles de formulario), `extraLarge` (esquinas superiores de `ModalBottomSheet`) y `CircleShape` (cápsulas, botones primarios, botón `+` y barras porcentuales). Prohibido declarar `RoundedCornerShape(...)` sueltos en pantallas nuevas. |
 
@@ -31,16 +31,17 @@ Este documento es la referencia operativa de la interfaz de FinanceZ para el des
 ### Formularios (`FormComponents.kt`)
 Toda pantalla de creación o edición se construye con estos bloques:
 
-- **`AmountInputStage`:** Captura monetaria principal alineada a la izquierda sobre `colors.background`, con etiqueta + código ISO en texto plano y `ThousandSeparatorVisualTransformation`.
+- **`AmountInputStage`:** Captura monetaria principal alineada a la izquierda sobre `colors.background`, con etiqueta + código ISO en texto plano, `ThousandSeparatorVisualTransformation` y soporte opcional de `accentColor` y `directionPrefix` (`+` en `primary` para ingresos, `-` en `tertiary` para gastos, neutro sin prefijo en cuentas).
 - **`FormSectionCard` + `FormRowDivider`:** Panel unificado (`MaterialTheme.shapes.large`, `colors.surface`) que agrupa las propiedades del formulario separadas por divisores sutiles (`6%` alpha).
 - **`FormTextInputRow`:** Fila de texto de una línea con altura mínima uniforme (`60.dp`), etiqueta a la izquierda e input alineado a la derecha.
 - **`FormValueRow`:** Fila interactiva de selección (`60.dp`) con `supportingContent` composable (sin ASCII) y chevron derecho (`FinanceZIcons.ChevronRight`).
 - **`FormMultilineInputRow`:** Bloque apilado espacioso (`minLines = 3`, `maxLines = 6`) para campos libres como `Nota`.
 - **`FormErrorMessage`:** Fila de error estándar con `FinanceZIcons.WarningTriangle` + texto en `colors.error`. Todo campo con error dibuja además un subrayado `HorizontalDivider(thickness = 2.dp, color = colors.error)` debajo del input.
+- **`AccountSelectorField`, `AccountSelectorSheet` y `MovementDateField`:** Selectores compartidos de cuenta (nombre, tipo, código ISO y saldo actual en tinta neutra) y fecha de movimiento (sin fechas futuras).
 - **`FormPrimaryActionBar`:** Botón pill de confirmación (`CircleShape`, `56.dp`) sin divisor superior. Siempre captura toques (excepto durante `isSubmitting`): si es válido ejecuta con háptica; si está incompleto dispara háptica de alerta, sacudida horizontal breve y fuerza validación para revelar los errores en los campos faltantes.
 
 ### Controles e Íconos Compartidos
-- **`FinanceZIcons.kt`:** Fuente central de íconos vectoriales `ImageVector` (`24x24`, trazo geométrico redondeado): `Wallet`, `Expense`, `Plus`, `ChevronLeft`, `ChevronRight`, `WarningTriangle`, `Check`. Todo nuevo ícono de la app debe añadirse aquí.
+- **`FinanceZIcons.kt`:** Fuente central de íconos vectoriales `ImageVector` (`24x24`, trazo geométrico redondeado): `Wallet`, `Income` (`↙`), `Expense` (`↗`), `Plus`, `ChevronLeft`, `ChevronRight`, `WarningTriangle`, `Check`. Todo nuevo ícono de la app debe añadirse aquí.
 - **`PillSelector.kt`:** Selector segmentado deslizante (`CircleShape`) con soporte de `trackColor`, `height`, sincronización con `PagerState` y respuesta háptica (`HapticFeedbackType.TextHandleMove`).
 - **`TopBar.kt`:** Barra superior minimalista con `FinanceZIcons.ChevronLeft` y título en `titleLarge`.
 
@@ -49,7 +50,7 @@ Toda pantalla de creación o edición se construye con estos bloques:
 ## 4. Arquitectura de Navegación del Dashboard (`ui/dashboard/components/`)
 
 - **Cabecera escalable (`DashboardTopBar`):** Selector segmentado superior basado en `DashboardTab.entries` sincronizado con `HorizontalPager`, diseñado para crecer a 2, 3 o 4 secciones (ej. `Patrimonio`, `Cuentas`, `Movimientos`) sin competir por espacio con las acciones rápidas.
-- **Acción rápida central (`DashboardQuickActionMenu`):** Botón circular `+` protagonista (`64.dp`) centrado en la parte inferior con respuesta háptica. Al abrirse despliega tarjetas táctiles (`MaterialTheme.shapes.medium`) con ícono en contenedor circular tintado, título bold y chevron derecho, escalable a múltiples acciones (`Registrar gasto`, `Registrar ingreso`, etc.).
+- **Acción rápida central (`DashboardQuickActionMenu`):** Botón circular `+` protagonista (`64.dp`) centrado en la parte inferior con respuesta háptica. Al abrirse despliega tarjetas táctiles (`MaterialTheme.shapes.medium`) con ícono en contenedor circular tintado (`primary` para `Registrar ingreso` arriba con `↙`, `tertiary` para `Registrar gasto` abajo más cerca del pulgar con `↗`), título bold y chevron derecho.
 
 ---
 

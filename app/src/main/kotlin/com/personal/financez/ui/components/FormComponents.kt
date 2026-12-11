@@ -40,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -96,7 +97,9 @@ fun AmountInputStage(
     errorMessage: String? = null,
     onFocusLost: () -> Unit = {},
     modifier: Modifier = Modifier,
-    keyboardActions: KeyboardActions = KeyboardActions.Default
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
+    accentColor: Color? = null,
+    directionPrefix: String? = null
 ) {
     val colors = MaterialTheme.colorScheme
     val typography = MaterialTheme.typography
@@ -114,9 +117,20 @@ fun AmountInputStage(
         }
     }
 
+    val primaryInk = accentColor ?: colors.onBackground
+    val secondaryInk = accentColor?.let {
+        if (value.isEmpty() && !isFocused) it.copy(alpha = 0.45f) else it
+    } ?: if (value.isEmpty() && !isFocused) {
+        colors.onSurfaceVariant.copy(alpha = 0.55f)
+    } else {
+        colors.onSurfaceVariant
+    }
+    val placeholderInk = accentColor?.copy(alpha = 0.45f) ?: colors.onSurfaceVariant.copy(alpha = 0.4f)
+    val cursorInk = accentColor ?: colors.primary
+
     val amountTextStyle = typography.displayMedium.copy(
         fontFeatureSettings = "tnum",
-        color = colors.onBackground
+        color = primaryInk
     )
 
     Column(
@@ -153,15 +167,20 @@ fun AmountInputStage(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            if (!directionPrefix.isNullOrBlank()) {
+                Text(
+                    text = directionPrefix,
+                    style = typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                    color = secondaryInk
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+            }
+
             if (currencySymbol.isNotBlank()) {
                 Text(
                     text = currencySymbol,
                     style = typography.headlineSmall.copy(fontWeight = FontWeight.Normal),
-                    color = if (value.isEmpty() && !isFocused) {
-                        colors.onSurfaceVariant.copy(alpha = 0.55f)
-                    } else {
-                        colors.onSurfaceVariant
-                    }
+                    color = secondaryInk
                 )
                 Spacer(modifier = Modifier.width(8.dp))
             }
@@ -174,7 +193,7 @@ fun AmountInputStage(
                     Text(
                         text = "0",
                         style = amountTextStyle.copy(
-                            color = colors.onSurfaceVariant.copy(alpha = 0.4f)
+                            color = placeholderInk
                         ),
                         maxLines = 1
                     )
@@ -188,7 +207,7 @@ fun AmountInputStage(
                         .focusRequester(focusRequester),
                     textStyle = amountTextStyle,
                     singleLine = true,
-                    cursorBrush = SolidColor(colors.primary),
+                    cursorBrush = SolidColor(cursorInk),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     keyboardActions = keyboardActions,
                     interactionSource = interactionSource,

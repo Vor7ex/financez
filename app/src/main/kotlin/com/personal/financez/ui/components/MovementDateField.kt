@@ -1,4 +1,4 @@
-package com.personal.financez.ui.expense.components
+package com.personal.financez.ui.components
 
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
@@ -17,14 +17,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
-import com.personal.financez.core.utils.ExpenseDateUtils
-import com.personal.financez.core.utils.ExpenseDateUtils.toUtcMidnightMillis
-import com.personal.financez.ui.components.FormValueRow
+import com.personal.financez.core.utils.MovementDateUtils
+import com.personal.financez.core.utils.MovementDateUtils.toUtcMidnightMillis
 import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ExpenseDateField(
+fun MovementDateField(
     selectedDate: LocalDate,
     today: LocalDate,
     onDateSelected: (LocalDate) -> Unit,
@@ -36,7 +35,7 @@ fun ExpenseDateField(
 
     FormValueRow(
         label = "Fecha",
-        value = ExpenseDateUtils.formatExpenseDateLabel(selectedDate, today),
+        value = MovementDateUtils.formatMovementDateLabel(selectedDate, today),
         onClick = { showDatePicker = true },
         modifier = modifier
     )
@@ -64,7 +63,7 @@ fun ExpenseDateField(
                     onClick = {
                         datePickerState.selectedDateMillis?.let { millis ->
                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            onDateSelected(ExpenseDateUtils.utcMillisToLocalDate(millis))
+                            onDateSelected(MovementDateUtils.utcMillisToLocalDate(millis))
                         }
                         showDatePicker = false
                     }

@@ -1,4 +1,4 @@
-package com.personal.financez.ui.expense.components
+package com.personal.financez.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -12,7 +12,6 @@ import androidx.compose.ui.unit.dp
 import com.personal.financez.core.utils.formatMoney
 import com.personal.financez.data.local.AccountEntity
 import com.personal.financez.data.local.AccountType
-import com.personal.financez.ui.components.FormValueRow
 
 @Composable
 fun AccountSelectorField(

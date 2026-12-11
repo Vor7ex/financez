@@ -8,4 +8,5 @@ object NavRoutes {
     const val DASHBOARD = "dashboard"
     const val CREATE_ACCOUNT = "create_account"
     const val REGISTER_EXPENSE = "register_expense"
+    const val REGISTER_INCOME = "register_income"
 }

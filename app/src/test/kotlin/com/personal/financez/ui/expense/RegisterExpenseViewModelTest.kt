@@ -1,6 +1,6 @@
 package com.personal.financez.ui.expense
 
-import com.personal.financez.core.utils.ExpenseDateUtils
+import com.personal.financez.core.utils.MovementDateUtils
 import com.personal.financez.data.local.AccountEntity
 import com.personal.financez.data.local.AccountMovementEntity
 import com.personal.financez.data.local.AccountMovementType
@@ -110,7 +110,7 @@ class RegisterExpenseViewModelTest {
         assertEquals("Almuerzo", saved.concept)
         assertNull(saved.note)
         assertEquals(
-            ExpenseDateUtils.resolveExpenseTimestamp(fixedToday.minusDays(1), fixedToday, fixedNowMillis, fixedZone),
+            MovementDateUtils.resolveMovementTimestamp(fixedToday.minusDays(1), fixedToday, fixedNowMillis, fixedZone),
             saved.timestamp
         )
         job.cancel()
@@ -275,6 +275,27 @@ class FakeMovementRepository(
         errorToThrow?.let { throw it }
         val entity = AccountMovementEntity(
             type = AccountMovementType.GASTO,
+            amount = amountCents,
+            originAccountId = accountId,
+            timestamp = timestamp,
+            concept = concept,
+            note = note
+        )
+        recorded.add(entity)
+        return entity
+    }
+
+    override suspend fun registerIncome(
+        accountId: String,
+        amountCents: Long,
+        concept: String,
+        timestamp: Long,
+        note: String?
+    ): AccountMovementEntity {
+        onBeforeRegister?.invoke()
+        errorToThrow?.let { throw it }
+        val entity = AccountMovementEntity(
+            type = AccountMovementType.INGRESO,
             amount = amountCents,
             originAccountId = accountId,
             timestamp = timestamp,

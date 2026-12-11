@@ -2,7 +2,7 @@ package com.personal.financez.ui.expense
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.personal.financez.core.utils.ExpenseDateUtils
+import com.personal.financez.core.utils.MovementDateUtils
 import com.personal.financez.core.validations.AmountValidators
 import com.personal.financez.core.validations.TextValidators
 import com.personal.financez.data.local.AccountEntity
@@ -58,7 +58,7 @@ data class RegisterExpenseUiState(
             val conceptOk = TextValidators.notBlank(trimmedConcept, "El concepto").isValid &&
                 TextValidators.maxLength(trimmedConcept, 80, "El concepto").isValid
             val noteOk = TextValidators.maxLength(note.trim(), 200, "La nota").isValid
-            val dateOk = ExpenseDateUtils.isValidExpenseDate(selectedDate, today)
+            val dateOk = MovementDateUtils.isValidMovementDate(selectedDate, today)
             return accountOk && amountOk && conceptOk && noteOk && dateOk
         }
 
@@ -183,7 +183,7 @@ class RegisterExpenseViewModel(
 
     fun updateDate(date: LocalDate) {
         _uiState.update { current ->
-            if (!ExpenseDateUtils.isValidExpenseDate(date, current.today)) {
+            if (!MovementDateUtils.isValidMovementDate(date, current.today)) {
                 return@update current
             }
             current.copy(selectedDate = date, submitError = null)
@@ -243,7 +243,7 @@ class RegisterExpenseViewModel(
         }
 
         val amountCents = amountResult.cents ?: return false
-        val timestamp = ExpenseDateUtils.resolveExpenseTimestamp(
+        val timestamp = MovementDateUtils.resolveMovementTimestamp(
             selectedDate = currentState.selectedDate,
             today = currentState.today,
             nowMillis = nowMillisProvider(),

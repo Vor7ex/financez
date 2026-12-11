@@ -270,6 +270,50 @@ class DashboardViewModelTest {
         assertEquals(0.0, allNegSummary.cashSharePercent, 0.001)
         allNegSummary.distribution.forEach { assertEquals(0.0, it.sharePercent, 0.001) }
     }
+
+    @Test
+    fun patrimony_summary_recalculates_shares_when_income_recovers_negative_and_zero_accounts() = runTest {
+        val initialAccounts = listOf(
+            AccountEntity(id = "1", name = "Ahorros", type = AccountType.CUENTA_BANCARIA, balance = -30_000_00L, currency = "COP"),
+            AccountEntity(id = "2", name = "Efectivo", type = AccountType.EFECTIVO, balance = 0L, currency = "COP")
+        )
+        val fakeAccountRepo = FakeAccountRepository(initialAccounts)
+        val viewModel = DashboardViewModel(
+            accountRepository = fakeAccountRepo,
+            preferencesRepository = FakeUserPreferencesRepository(initialCurrency = "COP")
+        )
+
+        // Recuperación parcial (-30k -> -20k): sigue 0% sin barras positivas
+        fakeAccountRepo.updateAccountBalance("1", -20_000_00L)
+        var summary = (viewModel.uiState.value as DashboardUiState.Success).summary
+        assertEquals(BigInteger.valueOf(-20_000_00L), summary.totalBalance)
+        assertTrue(!summary.hasPositiveAccounts)
+        assertEquals(0.0, summary.distribution[0].sharePercent, 0.001)
+
+        // Paso a cero (-20k -> 0): sigue 0%
+        fakeAccountRepo.updateAccountBalance("1", 0L)
+        summary = (viewModel.uiState.value as DashboardUiState.Success).summary
+        assertEquals(BigInteger.ZERO, summary.totalBalance)
+        assertTrue(!summary.hasPositiveAccounts)
+
+        // Paso a positivo (0 -> 50k): 100% bancaria
+        fakeAccountRepo.updateAccountBalance("1", 50_000_00L)
+        summary = (viewModel.uiState.value as DashboardUiState.Success).summary
+        assertEquals(BigInteger.valueOf(50_000_00L), summary.totalBalance)
+        assertTrue(summary.hasPositiveBalance)
+        assertTrue(summary.hasPositiveComposition)
+        assertTrue(summary.hasPositiveAccounts)
+        assertEquals(100.0, summary.bankSharePercent, 0.001)
+        assertEquals(0.0, summary.cashSharePercent, 0.001)
+
+        // Ingreso en efectivo (0 -> 50k): 50% / 50%
+        fakeAccountRepo.updateAccountBalance("2", 50_000_00L)
+        summary = (viewModel.uiState.value as DashboardUiState.Success).summary
+        assertEquals(BigInteger.valueOf(100_000_00L), summary.totalBalance)
+        assertEquals(50.0, summary.bankSharePercent, 0.001)
+        assertEquals(50.0, summary.cashSharePercent, 0.001)
+        assertEquals(100.0, summary.distribution.sumOf { it.sharePercent }, 0.001)
+    }
 }
 
 open class FakeAccountRepository(
@@ -300,5 +344,11 @@ open class FakeAccountRepository(
 
     override suspend fun createAccount(account: AccountEntity) {
         accountsFlow.value = accountsFlow.value + account
+    }
+
+    fun updateAccountBalance(id: String, newBalance: Long) {
+        accountsFlow.value = accountsFlow.value.map { account ->
+            if (account.id == id) account.copy(balance = newBalance) else account
+        }
     }
 }
