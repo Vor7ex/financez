@@ -330,7 +330,8 @@ private class FakeAccountMovementDao : AccountMovementDao {
 
     override fun observeRecent(limit: Int): Flow<List<AccountMovementEntity>> = data.map { it.take(limit) }
     override fun observeBetween(startTime: Long, endTime: Long): Flow<List<AccountMovementEntity>> =
-        data.map { list -> list.filter { it.timestamp in startTime..endTime } }
+        data.map { list -> list.filter { it.timestamp in startTime..endTime }.sortedByDescending { it.timestamp } }
+    override fun observeTotalCount(): Flow<Int> = data.map { it.size }
     override fun observeByAccount(accountId: String): Flow<List<AccountMovementEntity>> =
         data.map { list -> list.filter { it.originAccountId == accountId || it.destinationAccountId == accountId } }
     override suspend fun insert(movement: AccountMovementEntity) {
@@ -338,5 +339,30 @@ private class FakeAccountMovementDao : AccountMovementDao {
     }
     override suspend fun delete(movement: AccountMovementEntity) {
         data.value = data.value.filterNot { it.id == movement.id }
+    }
+}
+
+class MovementRepositoryObservationTest {
+
+    @Test
+    fun observeMovementsBetween_and_observeTotalMovementCount_reflect_range_and_total() = runTest {
+        val account = AccountEntity(
+            id = "acc-1",
+            name = "Ahorros",
+            type = AccountType.CUENTA_BANCARIA,
+            balance = 500_000_00L
+        )
+        val accountDao = TransactionalFakeAccountDao(listOf(account))
+        val movementDao = FakeAccountMovementDao()
+        val repository = DefaultMovementRepository(accountDao, movementDao)
+
+        repository.registerIncome("acc-1", 100_000_00L, "Nómina", 1_000L)
+        repository.registerExpense("acc-1", 25_000_00L, "Almuerzo", 2_000L)
+        repository.registerExpense("acc-1", 15_000_00L, "Café", 5_000L)
+
+        assertEquals(3, repository.observeTotalMovementCount().first())
+        val filtered = repository.observeMovementsBetween(1_500L, 3_000L).first()
+        assertEquals(1, filtered.size)
+        assertEquals("Almuerzo", filtered.first().concept)
     }
 }

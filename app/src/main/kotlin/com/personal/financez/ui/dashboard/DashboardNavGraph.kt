@@ -35,7 +35,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
+import com.personal.financez.core.utils.MovementDirectionFilter
+import com.personal.financez.core.utils.MovementListItem
+import com.personal.financez.core.utils.MovementPeriodFilter
 import com.personal.financez.data.repository.DefaultAccountRepository
+import com.personal.financez.data.repository.DefaultMovementRepository
 import com.personal.financez.AppContainer
 import com.personal.financez.ui.components.FinanceZIcons
 import com.personal.financez.ui.dashboard.components.AccountCard
@@ -43,6 +47,10 @@ import com.personal.financez.ui.dashboard.components.AccountDistributionSection
 import com.personal.financez.ui.dashboard.components.DashboardQuickActionMenu
 import com.personal.financez.ui.dashboard.components.DashboardTopBar
 import com.personal.financez.ui.dashboard.components.EmptyNetWorthMessage
+import com.personal.financez.ui.dashboard.components.MonthlyFlowSummaryCard
+import com.personal.financez.ui.dashboard.components.MovementDetailSheet
+import com.personal.financez.ui.dashboard.components.MovementFilterSheet
+import com.personal.financez.ui.dashboard.components.MovementsTabContent
 import com.personal.financez.ui.dashboard.components.NetWorthHeroCard
 import com.personal.financez.ui.dashboard.components.NewAccountPlaceholderCard
 import com.personal.financez.ui.dashboard.components.QuickActionItem
@@ -50,6 +58,7 @@ import com.personal.financez.ui.navigation.FeatureNavGraph
 import com.personal.financez.ui.navigation.NavRoutes
 import kotlinx.coroutines.launch
 import java.math.BigInteger
+import java.time.LocalDate
 
 class DashboardNavGraph : FeatureNavGraph {
 
@@ -66,10 +75,17 @@ class DashboardNavGraph : FeatureNavGraph {
                     context = appContainer.context
                 )
             }
+            val movementRepository = remember(appContainer) {
+                DefaultMovementRepository(
+                    accountDao = appContainer.database.accountDao(),
+                    accountMovementDao = appContainer.database.accountMovementDao()
+                )
+            }
 
             val dashboardViewModel: DashboardViewModel = viewModel {
                 DashboardViewModel(
                     accountRepository = accountRepository,
+                    movementRepository = movementRepository,
                     preferencesRepository = appContainer.preferencesRepository
                 )
             }
@@ -79,6 +95,11 @@ class DashboardNavGraph : FeatureNavGraph {
             DashboardScreenHost(
                 state = dashboardState,
                 onSelectTab = { dashboardViewModel.selectTab(it) },
+                onPreviousMonth = { dashboardViewModel.selectPreviousMonth() },
+                onNextMonth = { dashboardViewModel.selectNextMonth() },
+                onApplyPeriodFilter = { dashboardViewModel.applyPeriodFilter(it) },
+                onResetToCurrentMonth = { dashboardViewModel.resetToCurrentMonth() },
+                onToggleDirectionFilter = { dashboardViewModel.toggleDirectionFilter(it) },
                 onAddAccount = {
                     navController.navigate(NavRoutes.CREATE_ACCOUNT)
                 },
@@ -97,12 +118,19 @@ class DashboardNavGraph : FeatureNavGraph {
 private fun DashboardScreenHost(
     state: DashboardUiState,
     onSelectTab: (DashboardTab) -> Unit,
+    onPreviousMonth: () -> Unit,
+    onNextMonth: () -> Unit,
+    onApplyPeriodFilter: (MovementPeriodFilter) -> Unit,
+    onResetToCurrentMonth: () -> Unit,
+    onToggleDirectionFilter: (MovementDirectionFilter) -> Unit,
     onAddAccount: () -> Unit,
     onRegisterExpense: () -> Unit,
     onRegisterIncome: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var isFabMenuExpanded by remember { mutableStateOf(false) }
+    var isFilterSheetOpen by remember { mutableStateOf(false) }
+    var selectedMovementForDetail by remember { mutableStateOf<MovementListItem?>(null) }
 
     LaunchedEffect(state is DashboardUiState.Success) {
         if (state !is DashboardUiState.Success) {
@@ -208,6 +236,22 @@ private fun DashboardScreenHost(
                                         }
 
                                         is DashboardUiState.Success -> {
+                                            MonthlyFlowSummaryCard(
+                                                monthLabel = state.currentMonthLabel,
+                                                summary = state.currentMonthSummary,
+                                                baseCurrency = baseCurrency,
+                                                onClick = {
+                                                    val movementsIndex = tabs.indexOf(DashboardTab.MOVIMIENTOS)
+                                                    if (movementsIndex >= 0) {
+                                                        coroutineScope.launch {
+                                                            pagerState.animateScrollToPage(movementsIndex)
+                                                        }
+                                                    }
+                                                }
+                                            )
+
+                                            Spacer(modifier = Modifier.height(18.dp))
+
                                             AccountDistributionSection(
                                                 items = state.summary.distribution,
                                                 hasBalance = state.summary.hasPositiveAccounts,
@@ -225,6 +269,23 @@ private fun DashboardScreenHost(
                                         else -> Unit
                                     }
                                 }
+                            }
+
+                            DashboardTab.MOVIMIENTOS -> {
+                                val movementsState = (state as? DashboardUiState.Success)?.movementsState
+                                MovementsTabContent(
+                                    hasAccounts = state is DashboardUiState.Success,
+                                    baseCurrency = baseCurrency,
+                                    state = movementsState,
+                                    bottomScrollPadding = bottomScrollPadding,
+                                    onAddAccount = onAddAccount,
+                                    onPreviousMonth = onPreviousMonth,
+                                    onNextMonth = onNextMonth,
+                                    onOpenFilterSheet = { isFilterSheetOpen = true },
+                                    onResetToCurrentMonth = onResetToCurrentMonth,
+                                    onToggleDirectionFilter = onToggleDirectionFilter,
+                                    onMovementClick = { selectedMovementForDetail = it }
+                                )
                             }
 
                             DashboardTab.CUENTAS -> {
@@ -271,6 +332,23 @@ private fun DashboardScreenHost(
                                 onClick = onRegisterExpense
                             )
                         )
+                    )
+                }
+
+                if (isFilterSheetOpen && state is DashboardUiState.Success) {
+                    MovementFilterSheet(
+                        currentFilter = state.movementsState.periodFilter,
+                        today = LocalDate.now(),
+                        onApplyFilter = onApplyPeriodFilter,
+                        onDismiss = { isFilterSheetOpen = false }
+                    )
+                }
+
+                selectedMovementForDetail?.let { movement ->
+                    MovementDetailSheet(
+                        movement = movement,
+                        today = LocalDate.now(),
+                        onDismiss = { selectedMovementForDetail = null }
                     )
                 }
             }

@@ -124,8 +124,11 @@ interface AccountMovementDao {
     @Query("SELECT * FROM account_movements ORDER BY timestamp DESC LIMIT :limit")
     fun observeRecent(limit: Int = 50): Flow<List<AccountMovementEntity>>
 
-    @Query("SELECT * FROM account_movements WHERE timestamp BETWEEN :startTime AND :endTime ORDER BY timestamp DESC")
+    @Query("SELECT * FROM account_movements WHERE timestamp BETWEEN :startTime AND :endTime ORDER BY timestamp DESC, id DESC")
     fun observeBetween(startTime: Long, endTime: Long): Flow<List<AccountMovementEntity>>
+
+    @Query("SELECT COUNT(*) FROM account_movements")
+    fun observeTotalCount(): Flow<Int>
 
     @Query("SELECT * FROM account_movements WHERE origin_account_id = :accountId OR destination_account_id = :accountId ORDER BY timestamp DESC")
     fun observeByAccount(accountId: String): Flow<List<AccountMovementEntity>>

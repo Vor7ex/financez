@@ -1,10 +1,15 @@
 package com.personal.financez.ui.dashboard
 
+import com.personal.financez.core.utils.MovementDirectionFilter
+import com.personal.financez.core.utils.MovementPeriodFilter
 import com.personal.financez.core.utils.formatSharePercent
-import com.personal.financez.data.repository.AccountRepository
 import com.personal.financez.data.local.AccountEntity
-import com.personal.financez.data.local.FinancialInstitutionEntity
+import com.personal.financez.data.local.AccountMovementEntity
+import com.personal.financez.data.local.AccountMovementType
 import com.personal.financez.data.local.AccountType
+import com.personal.financez.data.local.FinancialInstitutionEntity
+import com.personal.financez.data.repository.AccountRepository
+import com.personal.financez.data.repository.MovementRepository
 import com.personal.financez.ui.onboarding.FakeUserPreferencesRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -21,6 +26,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.math.BigInteger
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.ZoneId
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DashboardViewModelTest {
@@ -44,7 +52,8 @@ class DashboardViewModelTest {
 
         val viewModel = DashboardViewModel(
             accountRepository = fakeAccountRepo,
-            preferencesRepository = fakePrefsRepo
+            preferencesRepository = fakePrefsRepo,
+            movementRepository = FakeDashboardMovementRepository()
         )
 
         val state = viewModel.uiState.value
@@ -63,7 +72,8 @@ class DashboardViewModelTest {
 
         val viewModel = DashboardViewModel(
             accountRepository = fakeAccountRepo,
-            preferencesRepository = fakePrefsRepo
+            preferencesRepository = fakePrefsRepo,
+            movementRepository = FakeDashboardMovementRepository()
         )
 
         val state = viewModel.uiState.value
@@ -84,7 +94,8 @@ class DashboardViewModelTest {
 
         val viewModel = DashboardViewModel(
             accountRepository = fakeAccountRepo,
-            preferencesRepository = fakePrefsRepo
+            preferencesRepository = fakePrefsRepo,
+            movementRepository = FakeDashboardMovementRepository()
         )
 
         val initialState = viewModel.uiState.value as DashboardUiState.Success
@@ -109,7 +120,7 @@ class DashboardViewModelTest {
         val fakeAccountRepo = FakeAccountRepository(initialAccounts = initialAccounts)
         val fakePrefsRepo = FakeUserPreferencesRepository(initialCurrency = "COP")
 
-        val viewModel = DashboardViewModel(fakeAccountRepo, fakePrefsRepo)
+        val viewModel = DashboardViewModel(fakeAccountRepo, FakeDashboardMovementRepository(), fakePrefsRepo)
 
         val state = viewModel.uiState.value as DashboardUiState.Success
         assertEquals(3, state.accounts.size)
@@ -122,7 +133,7 @@ class DashboardViewModelTest {
         val fakeAccountRepo = FakeAccountRepository(initialAccounts = emptyList())
         val fakePrefsRepo = FakeUserPreferencesRepository(initialCurrency = "COP")
 
-        val viewModel = DashboardViewModel(fakeAccountRepo, fakePrefsRepo)
+        val viewModel = DashboardViewModel(fakeAccountRepo, FakeDashboardMovementRepository(), fakePrefsRepo)
         viewModel.selectTab(DashboardTab.CUENTAS)
 
         val emptyState = viewModel.uiState.value as DashboardUiState.Empty
@@ -151,7 +162,7 @@ class DashboardViewModelTest {
         val fakeAccountRepo = FakeAccountRepository(initialAccounts = initialAccounts)
         val fakePrefsRepo = FakeUserPreferencesRepository(initialCurrency = "COP")
 
-        val viewModel = DashboardViewModel(fakeAccountRepo, fakePrefsRepo)
+        val viewModel = DashboardViewModel(fakeAccountRepo, FakeDashboardMovementRepository(), fakePrefsRepo)
         val summary = (viewModel.uiState.value as DashboardUiState.Success).summary
 
         assertEquals(BigInteger.valueOf(7_300_000_00L), summary.totalBalance)
@@ -173,7 +184,8 @@ class DashboardViewModelTest {
         )
         val viewModel = DashboardViewModel(
             accountRepository = FakeAccountRepository(initialAccounts),
-            preferencesRepository = FakeUserPreferencesRepository(initialCurrency = "COP")
+            preferencesRepository = FakeUserPreferencesRepository(initialCurrency = "COP"),
+            movementRepository = FakeDashboardMovementRepository()
         )
 
         val summary = (viewModel.uiState.value as DashboardUiState.Success).summary
@@ -191,7 +203,8 @@ class DashboardViewModelTest {
         )
         val viewModelTwo = DashboardViewModel(
             accountRepository = FakeAccountRepository(twoAccounts),
-            preferencesRepository = FakeUserPreferencesRepository(initialCurrency = "COP")
+            preferencesRepository = FakeUserPreferencesRepository(initialCurrency = "COP"),
+            movementRepository = FakeDashboardMovementRepository()
         )
         val summaryTwo = (viewModelTwo.uiState.value as DashboardUiState.Success).summary
         assertEquals(BigInteger("10000000000000000000"), summaryTwo.totalBalance)
@@ -206,7 +219,8 @@ class DashboardViewModelTest {
         )
         val viewModelThree = DashboardViewModel(
             accountRepository = FakeAccountRepository(threeAccounts),
-            preferencesRepository = FakeUserPreferencesRepository(initialCurrency = "COP")
+            preferencesRepository = FakeUserPreferencesRepository(initialCurrency = "COP"),
+            movementRepository = FakeDashboardMovementRepository()
         )
         val summaryThree = (viewModelThree.uiState.value as DashboardUiState.Success).summary
         assertEquals(BigInteger("21000000000000000000"), summaryThree.totalBalance)
@@ -223,7 +237,8 @@ class DashboardViewModelTest {
         )
         val viewModel = DashboardViewModel(
             accountRepository = FakeAccountRepository(accounts),
-            preferencesRepository = FakeUserPreferencesRepository(initialCurrency = "COP")
+            preferencesRepository = FakeUserPreferencesRepository(initialCurrency = "COP"),
+            movementRepository = FakeDashboardMovementRepository()
         )
         val summary = (viewModel.uiState.value as DashboardUiState.Success).summary
         assertEquals(">99,9%", summary.bankSharePercent.formatSharePercent())
@@ -241,7 +256,8 @@ class DashboardViewModelTest {
         )
         val mixedVm = DashboardViewModel(
             accountRepository = FakeAccountRepository(mixedAccounts),
-            preferencesRepository = FakeUserPreferencesRepository(initialCurrency = "COP")
+            preferencesRepository = FakeUserPreferencesRepository(initialCurrency = "COP"),
+            movementRepository = FakeDashboardMovementRepository()
         )
         val mixedSummary = (mixedVm.uiState.value as DashboardUiState.Success).summary
         assertEquals(BigInteger.valueOf(-50_000_00L), mixedSummary.totalBalance)
@@ -260,7 +276,8 @@ class DashboardViewModelTest {
         )
         val allNegVm = DashboardViewModel(
             accountRepository = FakeAccountRepository(allNegativeAccounts),
-            preferencesRepository = FakeUserPreferencesRepository(initialCurrency = "COP")
+            preferencesRepository = FakeUserPreferencesRepository(initialCurrency = "COP"),
+            movementRepository = FakeDashboardMovementRepository()
         )
         val allNegSummary = (allNegVm.uiState.value as DashboardUiState.Success).summary
         assertEquals(BigInteger.valueOf(-50_000_00L), allNegSummary.totalBalance)
@@ -280,7 +297,8 @@ class DashboardViewModelTest {
         val fakeAccountRepo = FakeAccountRepository(initialAccounts)
         val viewModel = DashboardViewModel(
             accountRepository = fakeAccountRepo,
-            preferencesRepository = FakeUserPreferencesRepository(initialCurrency = "COP")
+            preferencesRepository = FakeUserPreferencesRepository(initialCurrency = "COP"),
+            movementRepository = FakeDashboardMovementRepository()
         )
 
         // Recuperación parcial (-30k -> -20k): sigue 0% sin barras positivas
@@ -341,7 +359,8 @@ class DashboardViewModelTest {
         )
         val mixedVm = DashboardViewModel(
             accountRepository = mixedRepo,
-            preferencesRepository = FakeUserPreferencesRepository(initialCurrency = "COP")
+            preferencesRepository = FakeUserPreferencesRepository(initialCurrency = "COP"),
+            movementRepository = FakeDashboardMovementRepository()
         )
         mixedRepo.updateAccountBalance("1", 20_000_00L)
         val mixedSummary = (mixedVm.uiState.value as DashboardUiState.Success).summary
@@ -389,5 +408,199 @@ open class FakeAccountRepository(
         accountsFlow.value = accountsFlow.value.map { account ->
             if (account.id == id) account.copy(balance = newBalance) else account
         }
+    }
+}
+
+class FakeDashboardMovementRepository(
+    initialMovements: List<AccountMovementEntity> = emptyList()
+) : MovementRepository {
+    private val movementsFlow = MutableStateFlow(initialMovements)
+
+    override suspend fun registerExpense(
+        accountId: String,
+        amountCents: Long,
+        concept: String,
+        timestamp: Long,
+        note: String?
+    ): AccountMovementEntity {
+        val item = AccountMovementEntity(
+            type = AccountMovementType.GASTO,
+            amount = amountCents,
+            originAccountId = accountId,
+            timestamp = timestamp,
+            concept = concept,
+            note = note
+        )
+        movementsFlow.value = listOf(item) + movementsFlow.value
+        return item
+    }
+
+    override suspend fun registerIncome(
+        accountId: String,
+        amountCents: Long,
+        concept: String,
+        timestamp: Long,
+        note: String?
+    ): AccountMovementEntity {
+        val item = AccountMovementEntity(
+            type = AccountMovementType.INGRESO,
+            amount = amountCents,
+            originAccountId = accountId,
+            timestamp = timestamp,
+            concept = concept,
+            note = note
+        )
+        movementsFlow.value = listOf(item) + movementsFlow.value
+        return item
+    }
+
+    override fun observeMovementsBetween(
+        startTime: Long,
+        endTime: Long
+    ): Flow<List<AccountMovementEntity>> {
+        return movementsFlow.map { list ->
+            list.filter { it.timestamp in startTime..endTime }
+                .sortedWith(compareByDescending<AccountMovementEntity> { it.timestamp }.thenByDescending { it.id })
+        }
+    }
+
+    override fun observeTotalMovementCount(): Flow<Int> = movementsFlow.map { it.size }
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class DashboardMovementsViewModelTest {
+
+    private val testDispatcher = UnconfinedTestDispatcher()
+    private val zoneId: ZoneId = ZoneId.of("America/Bogota")
+    private val today: LocalDate = LocalDate.of(2026, 12, 11)
+
+    @Before
+    fun setUp() {
+        Dispatchers.setMain(testDispatcher)
+    }
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    private fun millisAt(date: LocalDate): Long {
+        return date.atTime(12, 0).atZone(zoneId).toInstant().toEpochMilli()
+    }
+
+    @Test
+    fun movements_tab_defaults_to_current_month_and_calculates_summary_and_grouped_items() = runTest {
+        val account = AccountEntity(id = "acc-1", name = "Bancolombia", type = AccountType.CUENTA_BANCARIA, balance = 100_000L)
+        val movements = listOf(
+            AccountMovementEntity(
+                id = "m1",
+                type = AccountMovementType.INGRESO,
+                amount = 80_000L,
+                originAccountId = "acc-1",
+                timestamp = millisAt(today),
+                concept = "Nómina"
+            ),
+            AccountMovementEntity(
+                id = "m2",
+                type = AccountMovementType.GASTO,
+                amount = 30_000L,
+                originAccountId = "acc-1",
+                timestamp = millisAt(today.minusDays(1)),
+                concept = "Mercado",
+                note = "Frutas"
+            )
+        )
+
+        val viewModel = DashboardViewModel(
+            accountRepository = FakeAccountRepository(listOf(account)),
+            movementRepository = FakeDashboardMovementRepository(movements),
+            preferencesRepository = FakeUserPreferencesRepository("COP"),
+            todayProvider = { today },
+            zoneIdProvider = { zoneId }
+        )
+
+        val state = viewModel.uiState.value as DashboardUiState.Success
+        assertEquals("Diciembre 2026", state.currentMonthLabel)
+        assertEquals(BigInteger.valueOf(80_000L), state.currentMonthSummary.totalIncome)
+        assertEquals(BigInteger.valueOf(30_000L), state.currentMonthSummary.totalExpense)
+        assertEquals(BigInteger.valueOf(50_000L), state.currentMonthSummary.netBalance)
+        assertEquals(2, state.movementsState.groupedMovements.size)
+        assertEquals("Hoy", state.movementsState.groupedMovements[0].label)
+        assertEquals("Ayer", state.movementsState.groupedMovements[1].label)
+    }
+
+    @Test
+    fun toggleDirectionFilter_isolates_income_or_expense_and_restores_all() = runTest {
+        val account = AccountEntity(id = "acc-1", name = "Efectivo", type = AccountType.EFECTIVO, balance = 50_000L)
+        val movements = listOf(
+            AccountMovementEntity(id = "m1", type = AccountMovementType.INGRESO, amount = 40_000L, originAccountId = "acc-1", timestamp = millisAt(today), concept = "Venta"),
+            AccountMovementEntity(id = "m2", type = AccountMovementType.GASTO, amount = 10_000L, originAccountId = "acc-1", timestamp = millisAt(today), concept = "Café")
+        )
+
+        val viewModel = DashboardViewModel(
+            accountRepository = FakeAccountRepository(listOf(account)),
+            movementRepository = FakeDashboardMovementRepository(movements),
+            preferencesRepository = FakeUserPreferencesRepository("COP"),
+            todayProvider = { today },
+            zoneIdProvider = { zoneId }
+        )
+
+        viewModel.toggleDirectionFilter(MovementDirectionFilter.EXPENSE)
+        var state = viewModel.uiState.value as DashboardUiState.Success
+        assertEquals(MovementDirectionFilter.EXPENSE, state.movementsState.directionFilter)
+        assertEquals(1, state.movementsState.groupedMovements.first().items.size)
+        assertEquals("m2", state.movementsState.groupedMovements.first().items.first().id)
+
+        viewModel.toggleDirectionFilter(MovementDirectionFilter.EXPENSE)
+        state = viewModel.uiState.value as DashboardUiState.Success
+        assertEquals(MovementDirectionFilter.ALL, state.movementsState.directionFilter)
+        assertEquals(2, state.movementsState.groupedMovements.first().items.size)
+    }
+
+    @Test
+    fun month_navigation_moves_backward_and_blocks_future_months() = runTest {
+        val account = AccountEntity(id = "acc-1", name = "Efectivo", type = AccountType.EFECTIVO, balance = 50_000L)
+        val viewModel = DashboardViewModel(
+            accountRepository = FakeAccountRepository(listOf(account)),
+            movementRepository = FakeDashboardMovementRepository(),
+            preferencesRepository = FakeUserPreferencesRepository("COP"),
+            todayProvider = { today },
+            zoneIdProvider = { zoneId }
+        )
+
+        viewModel.selectNextMonth()
+        var state = viewModel.uiState.value as DashboardUiState.Success
+        assertEquals(MovementPeriodFilter.Month(YearMonth.of(2026, 12)), state.movementsState.periodFilter)
+
+        viewModel.selectPreviousMonth()
+        state = viewModel.uiState.value as DashboardUiState.Success
+        assertEquals(MovementPeriodFilter.Month(YearMonth.of(2026, 11)), state.movementsState.periodFilter)
+        assertTrue(state.movementsState.canNavigateNextMonth)
+    }
+
+    @Test
+    fun applyPeriodFilter_and_resetToCurrentMonth_filter_by_specific_date_and_range() = runTest {
+        val account = AccountEntity(id = "acc-1", name = "Efectivo", type = AccountType.EFECTIVO, balance = 50_000L)
+        val movements = listOf(
+            AccountMovementEntity(id = "m1", type = AccountMovementType.GASTO, amount = 10_000L, originAccountId = "acc-1", timestamp = millisAt(today), concept = "Hoy"),
+            AccountMovementEntity(id = "m2", type = AccountMovementType.GASTO, amount = 20_000L, originAccountId = "acc-1", timestamp = millisAt(today.minusDays(3)), concept = "Hace 3 días")
+        )
+        val viewModel = DashboardViewModel(
+            accountRepository = FakeAccountRepository(listOf(account)),
+            movementRepository = FakeDashboardMovementRepository(movements),
+            preferencesRepository = FakeUserPreferencesRepository("COP"),
+            todayProvider = { today },
+            zoneIdProvider = { zoneId }
+        )
+
+        viewModel.applyPeriodFilter(MovementPeriodFilter.SpecificDate(today.minusDays(3)))
+        var state = viewModel.uiState.value as DashboardUiState.Success
+        assertEquals(1, state.movementsState.groupedMovements.size)
+        assertEquals("m2", state.movementsState.groupedMovements.first().items.first().id)
+
+        viewModel.resetToCurrentMonth()
+        state = viewModel.uiState.value as DashboardUiState.Success
+        assertTrue(state.movementsState.isCurrentMonth)
+        assertEquals(2, state.movementsState.groupedMovements.size)
     }
 }

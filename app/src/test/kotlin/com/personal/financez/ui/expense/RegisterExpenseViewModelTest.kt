@@ -264,6 +264,15 @@ class FakeMovementRepository(
 ) : MovementRepository {
     val recorded = mutableListOf<AccountMovementEntity>()
 
+    override fun observeMovementsBetween(
+        startTime: Long,
+        endTime: Long
+    ): kotlinx.coroutines.flow.Flow<List<AccountMovementEntity>> =
+        kotlinx.coroutines.flow.flowOf(recorded.filter { it.timestamp in startTime..endTime })
+
+    override fun observeTotalMovementCount(): kotlinx.coroutines.flow.Flow<Int> =
+        kotlinx.coroutines.flow.flowOf(recorded.size)
+
     override suspend fun registerExpense(
         accountId: String,
         amountCents: Long,

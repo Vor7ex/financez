@@ -19,7 +19,7 @@ Aplicación móvil Android nativa, privada y **local-first**, enfocada en llevar
 2. **[Completada]** Como usuario, quiero registrar una cuenta de dinero con su saldo inicial, para ver mi patrimonio disponible en el panel principal. Requiere: #1 *(Spec `002-registro-cuenta-patrimonio`)*
 3. **[Completada]** Como usuario, quiero registrar un gasto en una cuenta, para reflejar una salida de dinero de mi saldo disponible. Requiere: #2 *(Spec `003-registro-gasto-cuenta`)*
 4. **[Completada]** Como usuario, quiero registrar un ingreso en una cuenta, para reflejar una entrada de dinero a mi saldo disponible. Requiere: #2 *(Spec `004-registro-ingreso-cuenta`)*
-5. Como usuario, quiero consultar mi historial y filtrar mis movimientos por períodos de tiempo (fecha o rango específico), para analizar mis ingresos y gastos reales en la sección `Movimientos`. Requiere: #3, #4
+5. **[Completada]** Como usuario, quiero consultar mi historial y filtrar mis movimientos por períodos de tiempo (fecha o rango específico), para analizar mis ingresos y gastos reales en la sección `Movimientos`. Requiere: #3, #4 *(Spec `005-historial-filtro-movimientos`)*
 6. Como usuario, quiero transferir dinero entre mis cuentas de liquidez, para trasladar fondos propios sin generar ingresos ni gastos. Requiere: #2
 7. Como usuario, quiero editar o eliminar una cuenta existente, para corregir errores de registro o retirar cuentas que ya no utilizo. Requiere: #2
 8. Como usuario, quiero editar o eliminar un movimiento registrado, para corregir errores de captura recalculando automáticamente el saldo de la cuenta afectada. Requiere: #5

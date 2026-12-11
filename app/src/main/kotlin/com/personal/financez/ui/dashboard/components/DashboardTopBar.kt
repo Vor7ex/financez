@@ -55,6 +55,7 @@ fun DashboardTopBar(
             labelProvider = { tab ->
                 when (tab) {
                     DashboardTab.PATRIMONIO -> "Patrimonio"
+                    DashboardTab.MOVIMIENTOS -> "Movimientos"
                     DashboardTab.CUENTAS -> "Cuentas"
                 }
             },

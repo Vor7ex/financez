@@ -228,4 +228,96 @@ object FinanceZIcons {
             }
         }.build()
     }
+
+    val Calendar: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "Calendar",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f
+        ).apply {
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.75f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
+                moveTo(19f, 4f)
+                horizontalLineTo(5f)
+                arcTo(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = false, 3f, 6f)
+                verticalLineTo(20f)
+                arcTo(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = false, 5f, 22f)
+                horizontalLineTo(19f)
+                arcTo(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = false, 21f, 20f)
+                verticalLineTo(6f)
+                arcTo(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = false, 19f, 4f)
+                close()
+                moveTo(16f, 2f)
+                verticalLineTo(6f)
+                moveTo(8f, 2f)
+                verticalLineTo(6f)
+                moveTo(3f, 10f)
+                horizontalLineTo(21f)
+            }
+        }.build()
+    }
+
+    val Filter: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "Filter",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f
+        ).apply {
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.75f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
+                moveTo(4f, 6f)
+                horizontalLineTo(20f)
+                moveTo(7f, 12f)
+                horizontalLineTo(17f)
+                moveTo(10f, 18f)
+                horizontalLineTo(14f)
+            }
+        }.build()
+    }
+
+    val Note: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "Note",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f
+        ).apply {
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.75f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
+                moveTo(14f, 3f)
+                horizontalLineTo(6f)
+                arcTo(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = false, 4f, 5f)
+                verticalLineTo(19f)
+                arcTo(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = false, 6f, 21f)
+                horizontalLineTo(18f)
+                arcTo(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = false, 20f, 19f)
+                verticalLineTo(9f)
+                close()
+                moveTo(14f, 3f)
+                verticalLineTo(9f)
+                horizontalLineTo(20f)
+                moveTo(8f, 13f)
+                horizontalLineTo(16f)
+                moveTo(8f, 17f)
+                horizontalLineTo(13f)
+            }
+        }.build()
+    }
 }

@@ -4,6 +4,7 @@ import com.personal.financez.data.local.AccountDao
 import com.personal.financez.data.local.AccountMovementDao
 import com.personal.financez.data.local.AccountMovementEntity
 import com.personal.financez.data.local.AccountMovementType
+import kotlinx.coroutines.flow.Flow
 import java.math.BigInteger
 
 class BalanceOverflowException(message: String) : IllegalStateException(message)
@@ -24,6 +25,10 @@ interface MovementRepository {
         timestamp: Long,
         note: String? = null
     ): AccountMovementEntity
+
+    fun observeMovementsBetween(startTime: Long, endTime: Long): Flow<List<AccountMovementEntity>>
+
+    fun observeTotalMovementCount(): Flow<Int>
 }
 
 class DefaultMovementRepository(
@@ -122,5 +127,16 @@ class DefaultMovementRepository(
         }
 
         return createdMovement
+    }
+
+    override fun observeMovementsBetween(
+        startTime: Long,
+        endTime: Long
+    ): Flow<List<AccountMovementEntity>> {
+        return accountMovementDao.observeBetween(startTime = startTime, endTime = endTime)
+    }
+
+    override fun observeTotalMovementCount(): Flow<Int> {
+        return accountMovementDao.observeTotalCount()
     }
 }
