@@ -184,7 +184,15 @@ class MovementRepositoryTest {
         )
         assertEquals(50_000_00L, accountDao.getById("acc-1")?.balance)
         assertEquals("Quincena", third.note)
-        assertEquals(3, movementDao.observeRecent().first().size)
+
+        repository.registerIncome(
+            accountId = "acc-1",
+            amountCents = 25_000_00L,
+            concept = "Bono",
+            timestamp = 4_000L
+        )
+        assertEquals(75_000_00L, accountDao.getById("acc-1")?.balance)
+        assertEquals(4, movementDao.observeRecent().first().size)
     }
 
     @Test
@@ -252,6 +260,14 @@ class MovementRepositoryTest {
             zeroThrown = true
         }
         assertTrue(zeroThrown)
+
+        var negativeThrown = false
+        try {
+            repository.registerIncome("acc-max", -100L, "Test", 1_000L)
+        } catch (_: IllegalArgumentException) {
+            negativeThrown = true
+        }
+        assertTrue(negativeThrown)
 
         var blankConceptThrown = false
         try {

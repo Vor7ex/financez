@@ -162,5 +162,5 @@ T010 [P] [US1] RegisterIncomeViewModelTest.kt (flujo principal)
 
 ## Phase 7: Convergence
 
-- [ ] T022 Ampliar pruebas unitarias en `app/src/test/kotlin/com/personal/financez/ui/dashboard/DashboardViewModelTest.kt` para asertar explícitamente `PatrimonySummary.bankBalance` y `PatrimonySummary.cashBalance`, el incremento por ingreso sobre una cuenta que ya inicia con saldo positivo y la recuperación de una cuenta negativa a positiva en un escenario de saldos mixtos per T015 / FR-009 / US2/AC1-AC2 (partial)
-- [ ] T023 Ampliar pruebas unitarias en `app/src/test/kotlin/com/personal/financez/data/repository/MovementRepositoryTest.kt` para verificar explícitamente la suma de `registerIncome` sobre una cuenta con saldo positivo previo y el rechazo de un monto negativo (`< 0L`) per T009 / FR-004 / FR-007 / SC-002 (partial)
+- [X] T022 Ampliar pruebas unitarias en `app/src/test/kotlin/com/personal/financez/ui/dashboard/DashboardViewModelTest.kt` para asertar explícitamente `PatrimonySummary.bankBalance` y `PatrimonySummary.cashBalance`, el incremento por ingreso sobre una cuenta que ya inicia con saldo positivo y la recuperación de una cuenta negativa a positiva en un escenario de saldos mixtos per T015 / FR-009 / US2/AC1-AC2 (partial)
+- [X] T023 Ampliar pruebas unitarias en `app/src/test/kotlin/com/personal/financez/data/repository/MovementRepositoryTest.kt` para verificar explícitamente la suma de `registerIncome` sobre una cuenta con saldo positivo previo y el rechazo de un monto negativo (`< 0L`) per T009 / FR-004 / FR-007 / SC-002 (partial)

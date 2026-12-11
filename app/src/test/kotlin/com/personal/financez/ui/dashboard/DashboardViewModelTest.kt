@@ -287,6 +287,8 @@ class DashboardViewModelTest {
         fakeAccountRepo.updateAccountBalance("1", -20_000_00L)
         var summary = (viewModel.uiState.value as DashboardUiState.Success).summary
         assertEquals(BigInteger.valueOf(-20_000_00L), summary.totalBalance)
+        assertEquals(BigInteger.valueOf(-20_000_00L), summary.bankBalance)
+        assertEquals(BigInteger.ZERO, summary.cashBalance)
         assertTrue(!summary.hasPositiveAccounts)
         assertEquals(0.0, summary.distribution[0].sharePercent, 0.001)
 
@@ -294,12 +296,16 @@ class DashboardViewModelTest {
         fakeAccountRepo.updateAccountBalance("1", 0L)
         summary = (viewModel.uiState.value as DashboardUiState.Success).summary
         assertEquals(BigInteger.ZERO, summary.totalBalance)
+        assertEquals(BigInteger.ZERO, summary.bankBalance)
+        assertEquals(BigInteger.ZERO, summary.cashBalance)
         assertTrue(!summary.hasPositiveAccounts)
 
         // Paso a positivo (0 -> 50k): 100% bancaria
         fakeAccountRepo.updateAccountBalance("1", 50_000_00L)
         summary = (viewModel.uiState.value as DashboardUiState.Success).summary
         assertEquals(BigInteger.valueOf(50_000_00L), summary.totalBalance)
+        assertEquals(BigInteger.valueOf(50_000_00L), summary.bankBalance)
+        assertEquals(BigInteger.ZERO, summary.cashBalance)
         assertTrue(summary.hasPositiveBalance)
         assertTrue(summary.hasPositiveComposition)
         assertTrue(summary.hasPositiveAccounts)
@@ -310,9 +316,42 @@ class DashboardViewModelTest {
         fakeAccountRepo.updateAccountBalance("2", 50_000_00L)
         summary = (viewModel.uiState.value as DashboardUiState.Success).summary
         assertEquals(BigInteger.valueOf(100_000_00L), summary.totalBalance)
+        assertEquals(BigInteger.valueOf(50_000_00L), summary.bankBalance)
+        assertEquals(BigInteger.valueOf(50_000_00L), summary.cashBalance)
         assertEquals(50.0, summary.bankSharePercent, 0.001)
         assertEquals(50.0, summary.cashSharePercent, 0.001)
         assertEquals(100.0, summary.distribution.sumOf { it.sharePercent }, 0.001)
+
+        // Incremento sobre cuenta ya positiva (50k -> 150k): 75% bancaria / 25% efectivo
+        fakeAccountRepo.updateAccountBalance("1", 150_000_00L)
+        summary = (viewModel.uiState.value as DashboardUiState.Success).summary
+        assertEquals(BigInteger.valueOf(200_000_00L), summary.totalBalance)
+        assertEquals(BigInteger.valueOf(150_000_00L), summary.bankBalance)
+        assertEquals(BigInteger.valueOf(50_000_00L), summary.cashBalance)
+        assertEquals(75.0, summary.bankSharePercent, 0.001)
+        assertEquals(25.0, summary.cashSharePercent, 0.001)
+        assertEquals(100.0, summary.distribution.sumOf { it.sharePercent }, 0.001)
+
+        // Saldos mixtos: cuenta bancaria negativa (-30k) + efectivo positivo (100k) -> ingreso recupera bancaria a +20k
+        val mixedRepo = FakeAccountRepository(
+            listOf(
+                AccountEntity(id = "1", name = "Ahorros", type = AccountType.CUENTA_BANCARIA, balance = -30_000_00L, currency = "COP"),
+                AccountEntity(id = "2", name = "Efectivo", type = AccountType.EFECTIVO, balance = 100_000_00L, currency = "COP")
+            )
+        )
+        val mixedVm = DashboardViewModel(
+            accountRepository = mixedRepo,
+            preferencesRepository = FakeUserPreferencesRepository(initialCurrency = "COP")
+        )
+        mixedRepo.updateAccountBalance("1", 20_000_00L)
+        val mixedSummary = (mixedVm.uiState.value as DashboardUiState.Success).summary
+        assertEquals(BigInteger.valueOf(120_000_00L), mixedSummary.totalBalance)
+        assertEquals(BigInteger.valueOf(20_000_00L), mixedSummary.bankBalance)
+        assertEquals(BigInteger.valueOf(100_000_00L), mixedSummary.cashBalance)
+        assertEquals(16.666, mixedSummary.bankSharePercent, 0.01)
+        assertEquals(83.333, mixedSummary.cashSharePercent, 0.01)
+        assertEquals(100.0, mixedSummary.distribution.sumOf { it.sharePercent }, 0.001)
+        assertTrue(mixedSummary.distribution.all { it.sharePercent >= 0.0 })
     }
 }
 
