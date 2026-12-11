@@ -1,5 +1,11 @@
 package com.personal.financez.ui.dashboard.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,25 +20,27 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.personal.financez.core.utils.MovementDirectionFilter
 import com.personal.financez.core.utils.MovementListItem
@@ -41,6 +49,7 @@ import com.personal.financez.core.utils.MovementPeriodSummary
 import com.personal.financez.core.utils.formatMoney
 import com.personal.financez.data.local.AccountMovementType
 import com.personal.financez.ui.components.FinanceZIcons
+import com.personal.financez.ui.components.FormRowDivider
 import com.personal.financez.ui.dashboard.MovementsTabState
 
 @Composable
@@ -48,7 +57,7 @@ fun MovementsTabContent(
     hasAccounts: Boolean,
     baseCurrency: String,
     state: MovementsTabState?,
-    bottomScrollPadding: androidx.compose.ui.unit.Dp,
+    bottomScrollPadding: Dp,
     onAddAccount: () -> Unit,
     onPreviousMonth: () -> Unit,
     onNextMonth: () -> Unit,
@@ -75,10 +84,10 @@ fun MovementsTabContent(
             .fillMaxSize()
             .navigationBarsPadding(),
         contentPadding = PaddingValues(bottom = bottomScrollPadding),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item(key = "period_header") {
-            PeriodHeaderBar(
+            PeriodControlCard(
                 state = state,
                 onPreviousMonth = onPreviousMonth,
                 onNextMonth = onNextMonth,
@@ -111,8 +120,8 @@ fun MovementsTabContent(
                     MovementsEmptyCard(
                         title = "Sin movimientos en este período",
                         description = "No hay registros para ${state.periodLabel}.",
-                        actionLabel = if (!state.isCurrentMonth) "Volver a este mes" else null,
-                        onAction = if (!state.isCurrentMonth) onResetToCurrentMonth else null
+                        actionLabel = "Cambiar período",
+                        onAction = onOpenFilterSheet
                     )
                 }
             }
@@ -138,9 +147,9 @@ fun MovementsTabContent(
                     item(key = "header_${group.date}") {
                         Text(
                             text = group.label,
-                            style = MaterialTheme.typography.labelLarge,
+                            style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(top = 6.dp, bottom = 2.dp, start = 4.dp)
+                            modifier = Modifier.padding(top = 6.dp, bottom = 0.dp, start = 4.dp)
                         )
                     }
 
@@ -156,8 +165,13 @@ fun MovementsTabContent(
     }
 }
 
+/**
+ * Control de período con geometría fija y estable:
+ * la etiqueta central ocupa `weight(1f)` para que nombres largos como "Septiembre 2026"
+ * jamás desplacen las flechas ni el botón de filtro.
+ */
 @Composable
-private fun PeriodHeaderBar(
+private fun PeriodControlCard(
     state: MovementsTabState,
     onPreviousMonth: () -> Unit,
     onNextMonth: () -> Unit,
@@ -166,69 +180,110 @@ private fun PeriodHeaderBar(
 ) {
     val colors = MaterialTheme.colorScheme
     val typography = MaterialTheme.typography
+    val shapes = MaterialTheme.shapes
     val haptic = LocalHapticFeedback.current
 
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        color = colors.surface
+    val isCustomFilter = state.periodFilter !is MovementPeriodFilter.Month
+    val filterButtonBg by animateColorAsState(
+        targetValue = if (!state.isCurrentMonth) {
+            colors.primary.copy(alpha = 0.16f)
+        } else {
+            colors.surfaceContainerHigh
+        },
+        label = "filter_btn_bg"
+    )
+    val filterButtonTint by animateColorAsState(
+        targetValue = if (!state.isCurrentMonth) colors.primary else colors.onSurface,
+        label = "filter_btn_tint"
+    )
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shapes.large)
+            .background(colors.surface)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+                .height(56.dp)
+                .padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            if (state.periodFilter is MovementPeriodFilter.Month) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(2.dp)
-                ) {
-                    IconButton(
-                        onClick = {
+            if (!isCustomFilter) {
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .clickable {
                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             onPreviousMonth()
-                        }
-                    ) {
-                        Icon(
-                            imageVector = FinanceZIcons.ChevronLeft,
-                            contentDescription = "Mes anterior",
-                            tint = colors.onSurface
-                        )
-                    }
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = FinanceZIcons.ChevronLeft,
+                        contentDescription = "Mes anterior",
+                        tint = colors.onSurface,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
 
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(40.dp)
+                        .clip(shapes.small)
+                        .clickable {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onOpenFilterSheet()
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
                     Text(
                         text = state.periodLabel,
-                        style = typography.titleSmall,
-                        color = colors.onSurface
+                        style = typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = colors.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.Center
                     )
+                }
 
-                    IconButton(
-                        onClick = {
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .clickable(enabled = state.canNavigateNextMonth) {
                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             onNextMonth()
                         },
-                        enabled = state.canNavigateNextMonth
-                    ) {
-                        Icon(
-                            imageVector = FinanceZIcons.ChevronRight,
-                            contentDescription = "Mes siguiente",
-                            tint = if (state.canNavigateNextMonth) {
-                                colors.onSurface
-                            } else {
-                                colors.onSurfaceVariant.copy(alpha = 0.35f)
-                            }
-                        )
-                    }
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = FinanceZIcons.ChevronRight,
+                        contentDescription = "Mes siguiente",
+                        tint = if (state.canNavigateNextMonth) {
+                            colors.onSurface
+                        } else {
+                            colors.onSurfaceVariant.copy(alpha = 0.28f)
+                        },
+                        modifier = Modifier.size(20.dp)
+                    )
                 }
             } else {
                 Row(
                     modifier = Modifier
                         .weight(1f)
-                        .padding(start = 10.dp),
+                        .height(40.dp)
+                        .clip(shapes.small)
+                        .clickable {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onOpenFilterSheet()
+                        }
+                        .padding(horizontal = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Icon(
                         imageVector = FinanceZIcons.Calendar,
@@ -238,7 +293,7 @@ private fun PeriodHeaderBar(
                     )
                     Text(
                         text = state.periodLabel,
-                        style = typography.titleSmall,
+                        style = typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         color = colors.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -246,32 +301,71 @@ private fun PeriodHeaderBar(
                 }
             }
 
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (!state.isCurrentMonth) {
-                    TextButton(
-                        onClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            onResetToCurrentMonth()
-                        }
-                    ) {
-                        Text(
-                            text = "Este mes",
-                            style = typography.labelMedium,
-                            color = colors.primary
-                        )
-                    }
-                }
+            Box(
+                modifier = Modifier
+                    .padding(horizontal = 6.dp)
+                    .width(1.dp)
+                    .height(22.dp)
+                    .background(colors.onSurface.copy(alpha = 0.08f))
+            )
 
-                IconButton(
-                    onClick = {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(filterButtonBg)
+                    .clickable {
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         onOpenFilterSheet()
-                    }
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = FinanceZIcons.Filter,
+                    contentDescription = "Filtrar período",
+                    tint = filterButtonTint,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+        }
+
+        AnimatedVisibility(
+            visible = !state.isCurrentMonth,
+            enter = expandVertically() + fadeIn(),
+            exit = shrinkVertically() + fadeOut()
+        ) {
+            val modeLabel = when (state.periodFilter) {
+                is MovementPeriodFilter.Month -> "Mes seleccionado"
+                MovementPeriodFilter.Today, MovementPeriodFilter.Last7Days -> "Período rápido"
+                is MovementPeriodFilter.SpecificDate -> "Fecha específica"
+                is MovementPeriodFilter.CustomRange -> "Rango personalizado"
+            }
+
+            Column(modifier = Modifier.fillMaxWidth()) {
+                FormRowDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(
-                        imageVector = FinanceZIcons.Filter,
-                        contentDescription = "Filtrar período",
-                        tint = colors.onSurface
+                    Text(
+                        text = modeLabel,
+                        style = typography.bodySmall,
+                        color = colors.onSurfaceVariant
+                    )
+                    Text(
+                        text = "Volver al mes actual",
+                        style = typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+                        color = colors.primary,
+                        modifier = Modifier
+                            .clip(shapes.small)
+                            .clickable {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                onResetToCurrentMonth()
+                            }
+                            .padding(horizontal = 6.dp, vertical = 2.dp)
                     )
                 }
             }
@@ -279,6 +373,11 @@ private fun PeriodHeaderBar(
     }
 }
 
+/**
+ * Resumen del período con jerarquía clara:
+ * - Balance neto arriba como cifra informativa neutra.
+ * - Ingresos y Gastos abajo como dos botones táctiles reales que alternan el filtro por dirección.
+ */
 @Composable
 private fun PeriodSummaryCard(
     summary: MovementPeriodSummary,
@@ -287,23 +386,55 @@ private fun PeriodSummaryCard(
     onToggleDirectionFilter: (MovementDirectionFilter) -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
+    val typography = MaterialTheme.typography
     val haptic = LocalHapticFeedback.current
 
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        color = colors.surface
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.large)
+            .background(colors.surface)
+            .padding(18.dp)
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            SummaryMetricTile(
+            Text(
+                text = "Balance neto",
+                style = typography.bodyMedium,
+                color = colors.onSurfaceVariant
+            )
+            Text(
+                text = baseCurrency,
+                style = typography.labelMedium,
+                color = colors.onSurfaceVariant
+            )
+        }
+
+        Spacer(modifier = Modifier.height(4.dp))
+
+        Text(
+            text = summary.netBalance.formatMoney(currencyCode = baseCurrency),
+            style = typography.headlineMedium.copy(fontFeatureSettings = "tnum"),
+            color = colors.onBackground,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            DirectionFilterButton(
                 label = "Ingresos",
                 amountText = summary.totalIncome.formatMoney(currencyCode = baseCurrency),
-                valueColor = colors.primary,
+                icon = FinanceZIcons.Income,
+                accentColor = colors.primary,
+                onAccentColor = colors.onPrimary,
                 isSelected = directionFilter == MovementDirectionFilter.INCOME,
                 onClick = {
                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -312,10 +443,12 @@ private fun PeriodSummaryCard(
                 modifier = Modifier.weight(1f)
             )
 
-            SummaryMetricTile(
+            DirectionFilterButton(
                 label = "Gastos",
                 amountText = summary.totalExpense.formatMoney(currencyCode = baseCurrency),
-                valueColor = colors.tertiary,
+                icon = FinanceZIcons.Expense,
+                accentColor = colors.tertiary,
+                onAccentColor = colors.onTertiary,
                 isSelected = directionFilter == MovementDirectionFilter.EXPENSE,
                 onClick = {
                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -323,65 +456,108 @@ private fun PeriodSummaryCard(
                 },
                 modifier = Modifier.weight(1f)
             )
-
-            SummaryMetricTile(
-                label = "Balance neto",
-                amountText = summary.netBalance.formatMoney(currencyCode = baseCurrency),
-                valueColor = colors.onSurface,
-                isSelected = false,
-                onClick = null,
-                modifier = Modifier.weight(1f)
-            )
         }
     }
 }
 
 @Composable
-private fun SummaryMetricTile(
+private fun DirectionFilterButton(
     label: String,
     amountText: String,
-    valueColor: Color,
+    icon: ImageVector,
+    accentColor: Color,
+    onAccentColor: Color,
     isSelected: Boolean,
-    onClick: (() -> Unit)?,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
     val typography = MaterialTheme.typography
 
-    val tileModifier = modifier
-        .clip(MaterialTheme.shapes.medium)
-        .then(
-            if (isSelected) {
-                Modifier.background(colors.surfaceVariant)
-            } else {
-                Modifier
-            }
-        )
-        .then(
-            if (onClick != null) {
-                Modifier.clickable(onClick = onClick)
-            } else {
-                Modifier
-            }
-        )
-        .padding(horizontal = 8.dp, vertical = 6.dp)
+    val containerColor by animateColorAsState(
+        targetValue = if (isSelected) accentColor else colors.surfaceContainerHigh,
+        label = "direction_btn_bg_$label"
+    )
+    val iconContainerColor by animateColorAsState(
+        targetValue = if (isSelected) {
+            onAccentColor.copy(alpha = 0.14f)
+        } else {
+            accentColor.copy(alpha = 0.14f)
+        },
+        label = "direction_btn_icon_bg_$label"
+    )
+    val iconTint by animateColorAsState(
+        targetValue = if (isSelected) onAccentColor else accentColor,
+        label = "direction_btn_icon_tint_$label"
+    )
+    val labelColor by animateColorAsState(
+        targetValue = if (isSelected) {
+            onAccentColor.copy(alpha = 0.85f)
+        } else {
+            colors.onSurfaceVariant
+        },
+        label = "direction_btn_label_$label"
+    )
+    val amountColor by animateColorAsState(
+        targetValue = if (isSelected) onAccentColor else accentColor,
+        label = "direction_btn_amount_$label"
+    )
 
-    Column(modifier = tileModifier) {
-        Text(
-            text = label,
-            style = typography.labelSmall,
-            color = if (isSelected) valueColor else colors.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(
-            text = amountText,
-            style = typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-            color = valueColor,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
+    Surface(
+        modifier = modifier
+            .clip(MaterialTheme.shapes.medium)
+            .clickable(onClick = onClick),
+        shape = MaterialTheme.shapes.medium,
+        color = containerColor
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(24.dp)
+                        .clip(CircleShape)
+                        .background(iconContainerColor),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = iconTint,
+                        modifier = Modifier.size(13.dp)
+                    )
+                }
+
+                Text(
+                    text = label,
+                    style = typography.bodySmall.copy(
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                    ),
+                    color = labelColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            Text(
+                text = amountText,
+                style = typography.titleMedium.copy(
+                    fontWeight = FontWeight.Bold,
+                    fontFeatureSettings = "tnum"
+                ),
+                color = amountColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }
 
@@ -400,77 +576,76 @@ private fun MovementRowItem(
     val signedPrefix = if (isIncome) "+" else "-"
     val formattedAmount = "$signedPrefix${item.amountCents.formatMoney(currencyCode = item.currencyCode)}"
 
-    Surface(
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(MaterialTheme.shapes.large)
+            .clip(MaterialTheme.shapes.medium)
+            .background(colors.surface)
             .clickable {
                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 onClick()
-            },
-        shape = MaterialTheme.shapes.large,
-        color = colors.surface
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Surface(
-                modifier = Modifier.size(38.dp),
-                shape = CircleShape,
-                color = directionColor.copy(alpha = 0.14f)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = directionIcon,
-                        contentDescription = null,
-                        tint = directionColor,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
             }
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(38.dp)
+                .clip(CircleShape)
+                .background(directionColor.copy(alpha = 0.14f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = directionIcon,
+                contentDescription = null,
+                tint = directionColor,
+                modifier = Modifier.size(18.dp)
+            )
+        }
 
-            Column(modifier = Modifier.weight(1f)) {
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Text(
+                text = item.concept,
+                style = typography.titleMedium,
+                color = colors.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
                 Text(
-                    text = item.concept,
-                    style = typography.bodyLarge,
-                    color = colors.onSurface,
+                    text = item.accountName,
+                    style = typography.bodySmall,
+                    color = colors.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                Spacer(modifier = Modifier.height(2.dp))
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Text(
-                        text = item.accountName,
-                        style = typography.bodySmall,
-                        color = colors.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                if (item.hasNote) {
+                    Icon(
+                        imageVector = FinanceZIcons.Note,
+                        contentDescription = "Tiene nota",
+                        tint = colors.onSurfaceVariant,
+                        modifier = Modifier.size(13.dp)
                     )
-                    if (item.hasNote) {
-                        Icon(
-                            imageVector = FinanceZIcons.Note,
-                            contentDescription = "Tiene nota",
-                            tint = colors.onSurfaceVariant,
-                            modifier = Modifier.size(13.dp)
-                        )
-                    }
                 }
             }
-
-            Text(
-                text = formattedAmount,
-                style = typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
-                color = directionColor,
-                maxLines = 1
-            )
         }
+
+        Text(
+            text = formattedAmount,
+            style = typography.titleMedium.copy(
+                fontWeight = FontWeight.Bold,
+                fontFeatureSettings = "tnum"
+            ),
+            color = directionColor,
+            maxLines = 1
+        )
     }
 }
 
@@ -483,40 +658,40 @@ private fun MovementsEmptyCard(
 ) {
     val colors = MaterialTheme.colorScheme
     val typography = MaterialTheme.typography
+    val shapes = MaterialTheme.shapes
 
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        color = colors.surface
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shapes.large)
+            .background(colors.surface)
+            .padding(horizontal = 20.dp, vertical = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
+        Text(
+            text = title,
+            style = typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+            color = colors.onSurface,
+            textAlign = TextAlign.Center
+        )
+        Text(
+            text = description,
+            style = typography.bodyMedium,
+            color = colors.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
+        if (actionLabel != null && onAction != null) {
+            Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = title,
-                style = typography.titleSmall,
-                color = colors.onSurface,
-                textAlign = TextAlign.Center
+                text = actionLabel,
+                style = typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                color = colors.primary,
+                modifier = Modifier
+                    .clip(shapes.small)
+                    .clickable(onClick = onAction)
+                    .padding(horizontal = 12.dp, vertical = 6.dp)
             )
-            Text(
-                text = description,
-                style = typography.bodyMedium,
-                color = colors.onSurfaceVariant,
-                textAlign = TextAlign.Center
-            )
-            if (actionLabel != null && onAction != null) {
-                TextButton(onClick = onAction) {
-                    Text(
-                        text = actionLabel,
-                        style = typography.labelLarge,
-                        color = colors.primary
-                    )
-                }
-            }
         }
     }
 }

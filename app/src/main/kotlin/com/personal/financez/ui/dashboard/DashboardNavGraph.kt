@@ -6,11 +6,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
@@ -25,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -36,7 +42,6 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import com.personal.financez.core.utils.MovementDirectionFilter
-import com.personal.financez.core.utils.MovementListItem
 import com.personal.financez.core.utils.MovementPeriodFilter
 import com.personal.financez.data.repository.DefaultAccountRepository
 import com.personal.financez.data.repository.DefaultMovementRepository
@@ -128,9 +133,9 @@ private fun DashboardScreenHost(
     onRegisterIncome: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var isFabMenuExpanded by remember { mutableStateOf(false) }
-    var isFilterSheetOpen by remember { mutableStateOf(false) }
-    var selectedMovementForDetail by remember { mutableStateOf<MovementListItem?>(null) }
+    var isFabMenuExpanded by rememberSaveable { mutableStateOf(false) }
+    var isFilterSheetOpen by rememberSaveable { mutableStateOf(false) }
+    var selectedMovementIdForDetail by rememberSaveable { mutableStateOf<String?>(null) }
 
     LaunchedEffect(state is DashboardUiState.Success) {
         if (state !is DashboardUiState.Success) {
@@ -172,8 +177,12 @@ private fun DashboardScreenHost(
             val currentTab = tabs.getOrElse(pagerState.currentPage) { DashboardTab.PATRIMONIO }
             val bottomScrollPadding = if (state is DashboardUiState.Success) 112.dp else 24.dp
 
+            var lastObservedTab by rememberSaveable { mutableStateOf(currentTab) }
             LaunchedEffect(currentTab) {
-                isFabMenuExpanded = false
+                if (currentTab != lastObservedTab) {
+                    isFabMenuExpanded = false
+                    lastObservedTab = currentTab
+                }
             }
 
             Box(modifier = modifier.fillMaxSize()) {
@@ -182,7 +191,8 @@ private fun DashboardScreenHost(
                         .fillMaxSize()
                         .background(MaterialTheme.colorScheme.background)
                         .statusBarsPadding()
-                        .padding(horizontal = 16.dp, vertical = 14.dp)
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                        .padding(top = 14.dp)
                 ) {
                     DashboardTopBar(
                         selectedTab = currentTab,
@@ -197,14 +207,14 @@ private fun DashboardScreenHost(
                         onSettingsClick = {
                             // Navegación hacia Ajustes en historia posterior
                         },
-                        settingsEnabled = false
+                        settingsEnabled = false,
+                        modifier = Modifier.padding(horizontal = 16.dp)
                     )
 
                     Spacer(modifier = Modifier.height(18.dp))
 
                     HorizontalPager(
                         state = pagerState,
-                        pageSpacing = 16.dp,
                         modifier = Modifier.fillMaxSize()
                     ) { page ->
                         when (tabs.getOrElse(page) { DashboardTab.PATRIMONIO }) {
@@ -216,6 +226,7 @@ private fun DashboardScreenHost(
                                         .fillMaxSize()
                                         .verticalScroll(rememberScrollState())
                                         .navigationBarsPadding()
+                                        .padding(horizontal = 16.dp)
                                         .padding(bottom = bottomScrollPadding)
                                 ) {
                                     NetWorthHeroCard(
@@ -284,7 +295,8 @@ private fun DashboardScreenHost(
                                     onOpenFilterSheet = { isFilterSheetOpen = true },
                                     onResetToCurrentMonth = onResetToCurrentMonth,
                                     onToggleDirectionFilter = onToggleDirectionFilter,
-                                    onMovementClick = { selectedMovementForDetail = it }
+                                    onMovementClick = { selectedMovementIdForDetail = it.id },
+                                    modifier = Modifier.padding(horizontal = 16.dp)
                                 )
                             }
 
@@ -295,7 +307,11 @@ private fun DashboardScreenHost(
                                     modifier = Modifier
                                         .fillMaxSize()
                                         .navigationBarsPadding(),
-                                    contentPadding = PaddingValues(bottom = bottomScrollPadding),
+                                    contentPadding = PaddingValues(
+                                        start = 16.dp,
+                                        end = 16.dp,
+                                        bottom = bottomScrollPadding
+                                    ),
                                     verticalArrangement = Arrangement.spacedBy(10.dp)
                                 ) {
                                     item(key = "new_account_cta") {
@@ -344,11 +360,20 @@ private fun DashboardScreenHost(
                     )
                 }
 
+                val selectedMovementForDetail = remember(selectedMovementIdForDetail, state) {
+                    val targetId = selectedMovementIdForDetail ?: return@remember null
+                    val success = state as? DashboardUiState.Success ?: return@remember null
+                    success.movementsState.groupedMovements
+                        .asSequence()
+                        .flatMap { it.items.asSequence() }
+                        .firstOrNull { it.id == targetId }
+                }
+
                 selectedMovementForDetail?.let { movement ->
                     MovementDetailSheet(
                         movement = movement,
                         today = LocalDate.now(),
-                        onDismiss = { selectedMovementForDetail = null }
+                        onDismiss = { selectedMovementIdForDetail = null }
                     )
                 }
             }
